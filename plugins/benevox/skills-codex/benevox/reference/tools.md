@@ -102,6 +102,8 @@ routine is on.
 | `get_neighbours` | No | a row's table and id. Search by connection |
 | `run_analytical_query` | No | one `SELECT` over the property graph `studio`, at most 4,000 characters. Search by query; read-only, timed, capped. Sent as a write request, so a read-only organisation cannot run it |
 | `get_history` | No | a run, or a subject's table and id. Who changed what, person or agent, in which run |
+| `search_articles` | No | The published blog posts and wiki pages of benevox.dev about something, by their words and their meaning together: each with its id, title, kind, the passage that matched and its public address (publicUrl), the link to give the person. Never a draft |
+| `read_article` | No | One published blog post or wiki page whole, by the id search_articles answered, in parts of whole paragraphs when long |
 
 ## Links
 
