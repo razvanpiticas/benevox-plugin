@@ -1,6 +1,6 @@
 {
   "name": "benevox",
-  "version": "0.1.0+4ceb018a2869",
+  "version": "0.1.0+07620373330d",
   "description": "Drives the Benevox MCP server — project data, tenant-scoped, under the caller's own permissions.",
   "author": {
     "name": "Benevox"
