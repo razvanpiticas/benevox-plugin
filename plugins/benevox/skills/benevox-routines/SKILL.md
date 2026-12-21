@@ -2,7 +2,7 @@
 name: "benevox-routines"
 description: "Routines: switch on, run now. The routines menu — what a Benevox channel has scheduled, switching a routine on or off in both places it lives (the Studio row and this machine's scheduler), rescheduling one, and running one now by hand. Use when the founder asks what runs on its own, wants the Nightly distiller or the Nightly linker switched on or off for a channel, wants a routine's time or zone changed, or wants a routine run right now."
 argument-hint: "[switch on | switch off | reschedule | run now] [routine name] [channel name]"
-allowed-tools: "mcp__benevox__list_channels, mcp__benevox__get_channel, mcp__benevox__list_agents, mcp__benevox__list_routines, mcp__benevox__get_routine, mcp__benevox__update_routine, mcp__benevox__enable_routine, mcp__benevox__disable_routine, Bash(node *), Bash(npx *)"
+allowed-tools: "mcp__plugin_benevox_benevox__list_channels, mcp__plugin_benevox_benevox__get_channel, mcp__plugin_benevox_benevox__list_agents, mcp__plugin_benevox_benevox__list_routines, mcp__plugin_benevox_benevox__get_routine, mcp__plugin_benevox_benevox__update_routine, mcp__plugin_benevox_benevox__enable_routine, mcp__plugin_benevox_benevox__disable_routine, Bash(node *), Bash(npx *)"
 ---
 
 # Benevox routines

@@ -4,7 +4,10 @@
       "benevox": {
         "url": "https://mcp.benevox.dev/mcp",
         "transport": "streamable-http",
-        "auth": "oauth"
+        "auth": "oauth",
+        "headers": {
+          "X-Benevox-Skills": "plugin"
+        }
       }
     }
   }

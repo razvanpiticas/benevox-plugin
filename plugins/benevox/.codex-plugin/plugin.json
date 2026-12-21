@@ -1,11 +1,12 @@
 {
   "name": "benevox",
-  "version": "0.1.0+1cc1e64243c7",
+  "version": "0.1.0+ccb149a879fe",
   "description": "Drives the Benevox MCP server — project data, tenant-scoped, under the caller's own permissions.",
   "author": {
     "name": "Benevox"
   },
   "skills": "./skills-codex/",
+  "mcpServers": "./codex-mcp.json",
   "interface": {
     "displayName": "Benevox",
     "shortDescription": "Project data from the Benevox MCP server.",

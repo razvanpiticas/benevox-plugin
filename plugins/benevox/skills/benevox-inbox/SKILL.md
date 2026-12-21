@@ -2,7 +2,7 @@
 name: "benevox-inbox"
 description: "Talks to the founder when nobody is in the window — a message they read, an escalation that blocks the run with its proposed answer last, and the answer that came back in the next boot's brief. Use inside a run that a routine fired, such as the Nightly distiller or the Nightly linker: for anything the founder should know but need not answer, for anything the run cannot decide on its own, and to read what the founder answered since the last run. Never in an attended session, where the founder is in the chat and you simply ask."
 argument-hint: "<message | escalate | answers> <channel name>"
-allowed-tools: "mcp__benevox__send_message, mcp__benevox__raise_escalation, mcp__benevox__observe_run, mcp__benevox__boot_agent"
+allowed-tools: "mcp__plugin_benevox_benevox__send_message, mcp__plugin_benevox_benevox__raise_escalation, mcp__plugin_benevox_benevox__observe_run, mcp__plugin_benevox_benevox__boot_agent"
 ---
 
 # Benevox inbox

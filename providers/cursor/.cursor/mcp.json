@@ -1,7 +1,10 @@
 {
   "mcpServers": {
     "benevox": {
-      "url": "https://mcp.benevox.dev/mcp"
+      "url": "https://mcp.benevox.dev/mcp",
+      "headers": {
+        "X-Benevox-Skills": "plugin"
+      }
     }
   }
 }

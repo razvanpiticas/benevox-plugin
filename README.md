@@ -1,6 +1,6 @@
 # Benevox agent plugin
 
-Connects your coding agent to the Benevox MCP server at `https://mcp.benevox.dev` — project
+Connects your coding agent to the Benevox MCP server at `https://mcp.benevox.dev/mcp` — project
 data, tenant-scoped, under your own permissions rather than a service account's.
 
 **This repository is generated.** Every file in it is build output from the Benevox monorepo. Edits
@@ -32,7 +32,8 @@ It detects which of those harnesses you have, writes the skill and the server de
 prints anything it will not write for you.
 
 Any other MCP client: add `https://mcp.benevox.dev/mcp` and set the OAuth client id to
-`benevox-public-client`.
+`benevox-public-client`. The server serves Benevox's skills itself to a client that loads skills
+from MCP servers, all but the two that need this plugin: routines and the plugin update.
 
 ## After installing
 
@@ -44,4 +45,4 @@ Access is granted on Benevox's own roles screen, per tenant: `mcp:tools.read` an
 Reads working while writes answer 403 means the write permission has not been granted, or the
 token predates the grant.
 
-Version 0.1.0+1cc1e64243c7.
+Version 0.1.0+ccb149a879fe.

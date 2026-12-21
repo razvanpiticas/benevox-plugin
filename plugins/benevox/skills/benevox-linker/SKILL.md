@@ -2,7 +2,7 @@
 name: "benevox-linker"
 description: "Type the links — gives the related links the server drew between Studio rows that read alike their meaning, with the word that fits, its direction, and for increases and decreases how much. Use it before end_run on the rows a run wrote, over the channel's backlog when the Nightly linker routine fires, and when the founder says \"type the links\" or asks what the related links mean. It never confirms or rejects a link and never merges two rows: those are the founder's, on Studio → Links."
 argument-hint: "<channel name> [runId]"
-allowed-tools: "mcp__benevox__list_untyped_links, mcp__benevox__type_link, mcp__benevox__get_niche, mcp__benevox__get_run, mcp__benevox__get_neighbours, mcp__benevox__observe_run"
+allowed-tools: "mcp__plugin_benevox_benevox__list_untyped_links, mcp__plugin_benevox_benevox__type_link, mcp__plugin_benevox_benevox__get_niche, mcp__plugin_benevox_benevox__get_run, mcp__plugin_benevox_benevox__get_neighbours, mcp__plugin_benevox_benevox__observe_run"
 ---
 
 # Benevox linker

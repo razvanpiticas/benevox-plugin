@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "benevox": {
+      "type": "http",
+      "url": "https://mcp.benevox.dev/mcp",
+      "http_headers": {
+        "X-Benevox-Skills": "plugin"
+      },
+      "oauth": {
+        "clientId": "benevox-public-client",
+        "callbackPort": 8125
+      }
+    }
+  }
+}

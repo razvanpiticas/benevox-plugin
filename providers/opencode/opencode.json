@@ -3,7 +3,10 @@
     "benevox": {
       "type": "remote",
       "url": "https://mcp.benevox.dev/mcp",
-      "enabled": true
+      "enabled": true,
+      "headers": {
+        "X-Benevox-Skills": "plugin"
+      }
     }
   }
 }

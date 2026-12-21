@@ -2,7 +2,7 @@
 name: "benevox-search"
 description: "Find what we decided or know — finds what was decided or is known on a Benevox channel when nobody knows where it is written, and says how it found it. Three instruments and one rule — exact reads when the row is known, search by meaning through the embeddings when only the subject is known or a duplicate is being checked, search by connection when a row is known and what hangs on it is wanted, and search by query for a question with more than one hop; plus the change history for who changed what. Use when a skill or the founder asks \"when did we decide …\", what is known about something, whether a segment or value proposition like this already exists, or what a row is tied to. Reads only; every answer names its instrument and quotes the query it ran."
 argument-hint: "<channel name> <the question>"
-allowed-tools: "ReadMcpResourceTool, mcp__benevox__search, mcp__benevox__get_neighbours, mcp__benevox__run_analytical_query, mcp__benevox__get_history, mcp__benevox__get_niche, mcp__benevox__get_channel, mcp__benevox__list_channels, mcp__benevox__list_watch_channels, mcp__benevox__get_watch_channel, mcp__benevox__get_run, mcp__benevox__list_runs"
+allowed-tools: "ReadMcpResourceTool, mcp__plugin_benevox_benevox__search, mcp__plugin_benevox_benevox__get_neighbours, mcp__plugin_benevox_benevox__run_analytical_query, mcp__plugin_benevox_benevox__get_history, mcp__plugin_benevox_benevox__get_niche, mcp__plugin_benevox_benevox__get_channel, mcp__plugin_benevox_benevox__list_channels, mcp__plugin_benevox_benevox__list_watch_channels, mcp__plugin_benevox_benevox__get_watch_channel, mcp__plugin_benevox_benevox__get_run, mcp__plugin_benevox_benevox__list_runs"
 ---
 
 # Benevox search
