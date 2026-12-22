@@ -19,7 +19,8 @@ const USAGE = `benevox — installs the Benevox skills and MCP server, and sched
   benevox install --harness cursor      install for one harness
   benevox install --from <dir>          install from a local build instead of the published trees
 
-  benevox schedule add --harness <${Object.keys(HARNESSES).join("|")}> --routine <id> --name "<name>" \\
+  benevox schedule computer             print this computer's identifier and name
+  benevox schedule add --harness <${Object.keys(HARNESSES).join("|")}> --routine <id> --computer <id> --name "<name>" \\
       --cron "<m h dom mon dow>" --zone "<IANA zone>" --project-dir "<path>" --prompt "<text>"
   benevox schedule remove --routine <id>
   benevox schedule list [--project-dir "<path>"]

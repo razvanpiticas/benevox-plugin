@@ -33,21 +33,21 @@ the whole watch channel; `add_watch_channel` and `profile_watch_channel` take no
 
 | Tool | Changes state | Takes |
 | --- | --- | --- |
-| `start_run` | **Yes** | `agentId`, `channelId`, `operationCode` for an operation run, `routineId` when a routine fired the session, `resumedFromRunId` to continue a paused run |
+| `start_run` | **Yes** | `agentId`, `channelId`, `operationCode` for an operation run, `resumedFromRunId` to continue a paused run. For a routine, its `routineId` and `startedAs`: `Session` when the founder asked for it in this session, on or off and on whichever computer it runs, `Schedule` when an entry on a computer started it, with that `computerId` and `computerName`. The run answers how it started, and one that may not start is refused with a finished sentence |
 | `checkpoint_run` | **Yes** | `runId`, the `procedureCode` the run just finished, a note. Refused while the subject lacks what the procedure must leave on it, with the sentence saying what is missing — "Shortlist exactly three potential niches before checkpointing Potential niches shortlist (2 shortlisted).", "Every shortlisted niche needs 3 promise statements with 10 keywords each (8 of 9 complete)." |
 | `reopen_procedure` | **Yes** | `runId` (required: the operation run going back), the `procedureCode` to go back to. That procedure and every finished one after it are unfinished again; the subject keeps everything written on it; checkpoint each again as it is finished again. Refused for a procedure the run has not completed: "<procedure name> is not checkpointed." |
 | `observe_run` | **Yes** | `runId`, a note |
 | `pause_run` | **Yes** | `runId`, `headline` (1–120 characters), `summary` |
 | `end_run` | **Yes** | `runId`, `outcome` `Completed` or `Failed`, `headline` (1–120 characters), `summary`, `reason` on a failure |
 | `cancel_run` | **Yes** | `targetRunId`, the run to stop; `runId` as on every write. A person's act: send it on the founder's word with no `runId`, and the call is theirs. Sent with one, Studio refuses it with "Only a person cancels a run. End or pause the run you are in, and cancel a run only on the founder's word, with no run: that call is the founder's own act." The founder also cancels on Studio → Runs — Cancel, on a running or paused run |
-| `get_run`, `list_runs` | No | a run's events, checkpoints (each `Finished` or `Reopened`) and progress; a channel's runs by status |
+| `get_run`, `list_runs` | No | a run's events, checkpoints (each `Finished` or `Reopened`), progress and, for a routine, how it started; a channel's or a routine's runs by status |
 
 ## Agent
 
 | Tool | Changes state | Takes |
 | --- | --- | --- |
 | `list_agents`, `get_agent` | No | — |
-| `boot_agent` | No | `agentId`, `channelId`, `routineId` when a routine fired the session. Answers the brief: instructions, the channel and its niches, videos by stage, how many inbox items wait on this channel, the escalations this session's stream raised on the channel — that routine's runs, or the founder's own sessions with no `routineId` — resolved since that stream's last run, with the founder's note, where we left off, changes since |
+| `boot_agent` | No | `agentId`, `channelId`, `routineId` when the session runs a routine. Answers the brief: instructions, the channel and its niches, videos by stage, how many inbox items wait on this channel, the escalations this session's stream raised on the channel — that routine's runs, or the founder's own sessions with no `routineId` — resolved since that stream's last run, with the founder's note, where we left off, changes since |
 | `update_agent` | **Yes** | the agent's title and instructions, `expectedVersion` — on the person's word |
 | `set_agent_status` | **Yes** | `Active`, `Paused` or `Archived`, `expectedVersion` — on the person's word |
 
@@ -80,19 +80,20 @@ Applying or rejecting a proposal is the founder's, on Studio → Insights. No to
 
 Reading, marking and resolving the inbox are the founder's, on Studio → Inbox. Studio files two
 kinds itself: an insight review for each proposal an agent records, and a run report — the
-headline and summary — when a run a routine fired ends Completed or Failed.
+headline and summary — when a routine's run ends Completed or Failed.
 
 ## Routines
 
 | Tool | Changes state | Takes |
 | --- | --- | --- |
-| `list_routines`, `get_routine` | No | `channelId`; one routine whole |
+| `list_routines`, `get_routine` | No | `channelId`; one routine whole. Both answer when it is due next (`nextDueAtUtc`), the computer that runs it (`runner`), what it is doing (`current`) and what came of it last (`last`) |
 | `update_routine` | **Yes** | schedule, zone and instructions together, `expectedVersion` — no `runId` |
-| `enable_routine`, `disable_routine` | **Yes** | the routine — no `runId` |
+| `enable_routine` | **Yes** | the routine — no `runId`. With `computerId`, `computerName` and `agent`, on that computer; `replacesComputerId` once the founder agreed to move it from another. Changes nothing when it is on already |
+| `disable_routine` | **Yes** | the routine — no `runId`. Changes nothing when it is off already |
 
 Made inside a run, each is refused with "Only a person changes a routine. Call the routine tools
-with no run: they are the founder's own act." A run carrying a routine's id starts only while that
-routine is on.
+with no run: they are the founder's own act." Studio works out when a routine
+is due and which computer runs it; Workbench or the plugin on that computer starts it.
 
 ## Finding things
 

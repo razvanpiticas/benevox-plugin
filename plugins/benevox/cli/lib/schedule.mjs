@@ -1,3 +1,4 @@
+import { systemComputer, thisComputer } from "./computer.mjs"
 import { isExecutableFile, locateProgram } from "./locate-program.mjs"
 import {
   addCronEntry,
@@ -19,12 +20,17 @@ import {
  * `benevox schedule` — the half of switching a routine on that lives on this machine.
  *
  * <p>A routine is a row on the Benevox server: a name, a five-field cron line, the zone it is read
- * in, the agent it boots and the instructions written to that agent. <b>The server never fires
- * one.</b> This machine does, and only if an entry for it exists in a scheduler here. So switching a
- * routine on is two writes, and this command is the second: it installs one entry that starts the
- * harness non-interactively in the project's own directory with the boot prompt the skill composed.</p>
+ * in, the agent it boots and the instructions written to that agent. <b>Studio works out when it is
+ * due and which computer runs it, and starts none itself.</b> The entry this command installs starts
+ * the harness non-interactively in the project's own directory, and that harness asks Studio before it
+ * does anything: a routine that is off, moved to another computer or already run at that time is
+ * refused there. So an entry left behind starts nothing, and an entry alone runs nothing either.</p>
  *
- * <p>Four things it refuses rather than guesses, each because guessing produces a routine that
+ * <p>Studio knows this computer by the identifier `schedule computer` prints. The boot prompt carries
+ * it, and an entry whose prompt names another routine or another computer is refused, because Studio
+ * would refuse it every night with nobody there to read why.</p>
+ *
+ * <p>Four more things it refuses rather than guesses, each because guessing produces a routine that
  * fires at a time nobody chose or does not fire at all: a harness with no verified way of running
  * one prompt on its own, a harness this machine's PATH does not carry, a zone that is not this
  * machine's, and a cron line the machine's own scheduler cannot express or that names no time it
@@ -40,7 +46,7 @@ import {
 export const SCHEDULE_COMMAND = "schedule"
 
 /** What `schedule` can be asked to do. */
-export const ACTIONS = Object.freeze({ ADD: "add", REMOVE: "remove", LIST: "list" })
+export const ACTIONS = Object.freeze({ COMPUTER: "computer", ADD: "add", REMOVE: "remove", LIST: "list" })
 
 /**
  * The harnesses that have a documented way of running one prompt with nobody watching.
@@ -68,8 +74,9 @@ export const HARNESSES = Object.freeze({
     // runs one task and exits, `--sandbox workspace-write` is what new scripts use, `--full-auto` is
     // a deprecated compatibility flag, and authentication reuses the CLI credentials saved on this
     // machine. Whether those credentials reach a run nobody started by hand is proved by running the
-    // routine once by hand, not promised here.
-    buildArguments: (prompt, quote) => `exec ${quote(prompt)} --sandbox workspace-write`,
+    // routine once by hand, not promised here. That sandbox has no network unless its own setting
+    // gives it one, and a routine's instructions may name a page to read.
+    buildArguments: (prompt, quote) => `exec ${quote(prompt)} --sandbox workspace-write -c sandbox_workspace_write.network_access=true`,
   },
 })
 
@@ -77,6 +84,7 @@ export const HARNESSES = Object.freeze({
 const FLAGS = Object.freeze({
   "--harness": { key: "harness", requiredBy: [ACTIONS.ADD] },
   "--routine": { key: "routineId", requiredBy: [ACTIONS.ADD, ACTIONS.REMOVE] },
+  "--computer": { key: "computerId", requiredBy: [ACTIONS.ADD] },
   "--name": { key: "name", requiredBy: [ACTIONS.ADD] },
   "--cron": { key: "cron", requiredBy: [ACTIONS.ADD] },
   "--zone": { key: "zone", requiredBy: [ACTIONS.ADD] },
@@ -116,9 +124,9 @@ const WINDOWS = "win32"
  * Reads the arguments of one `schedule` call, and refuses anything it cannot act on.
  *
  * @param {string[]} argv everything after the word `schedule`
- * @returns {{action: string, harness: string|undefined, routineId: string|undefined, name: string|undefined, cron: string|undefined, zone: string|undefined, projectDirectory: string|undefined, prompt: string|undefined}}
+ * @returns {{action: string, harness: string|undefined, routineId: string|undefined, computerId: string|undefined, name: string|undefined, cron: string|undefined, zone: string|undefined, projectDirectory: string|undefined, prompt: string|undefined}}
  * @throws when the action is unknown, a flag is unknown, a flag carries no value, a required flag is
- *         missing, the prompt carries a line break, or the harness has no verified non-interactive
+ *         missing, the prompt carries a line break or not the routine and the computer, or the harness has no verified non-interactive
  *         command
  */
 export const parseArguments = (argv) => {
@@ -148,6 +156,10 @@ export const parseArguments = (argv) => {
 
   if (request.prompt !== undefined && LINE_BREAK.test(request.prompt)) {
     throw new Error("--prompt carries a line break, and a scheduled entry is one line: the scheduler would run what follows the break as a command of its own. Write the boot prompt on one line and install again.")
+  }
+
+  for (const [flag, id] of [["--routine", request.routineId], ["--computer", request.computerId]]) {
+    if (action === ACTIONS.ADD && !request.prompt.includes(id)) throw new Error(`--prompt does not carry the ${flag} it is installed for, ${id}, so Studio would refuse every start of this entry. Write the boot prompt with both and install again.`)
   }
 
   if (request.harness !== undefined && !HARNESSES[request.harness]) {
@@ -283,15 +295,20 @@ export const buildHarnessCommand = (harnessId, prompt, quote, programPath) => {
  * @param {{read: function, write: function}} [machine.crontab] the crontab, on macOS and Linux
  * @param {function} [machine.run] the `schtasks` runner, on Windows
  * @param {object} [machine.files] where the Task Scheduler scripts live, on Windows
+ * @param {object} [machine.computer] where this computer's identifier is kept, and what it is called
  */
 export const runSchedule = (argv, machine = {}) => {
   const platform = machine.platform ?? process.platform
   const scheduler = schedulerFor(platform, machine)
 
   const request = parseArguments(argv)
+  const computer = () => thisComputer(machine.computer ?? systemComputer)
 
+  if (request.action === ACTIONS.COMPUTER) return console.log(JSON.stringify(computer()))
   if (request.action === ACTIONS.LIST) return reportList(scheduler, request)
   if (request.action === ACTIONS.REMOVE) return reportRemoval(scheduler, request)
+
+  requireThisComputer(request.computerId, computer())
 
   return reportInstall(scheduler, request, {
     platform,
@@ -301,6 +318,11 @@ export const runSchedule = (argv, machine = {}) => {
     pathExtensions: machine.pathExtensions ?? process.env.PATHEXT,
     isExecutable: machine.isExecutable ?? isExecutableFile,
   })
+}
+
+/** An entry runs on this computer, whatever computer its prompt names. */
+const requireThisComputer = (computerId, computer) => {
+  if (computerId !== computer.id) throw new Error(`--computer ${computerId} is not this computer. This one is ${computer.id}, "${computer.name}", as benevox schedule computer prints it.`)
 }
 
 /** This platform's scheduler: what it is called, how it quotes, and the ports it is written through. */
@@ -388,23 +410,13 @@ const formatMoment = (moment) =>
 
 const twoDigits = (value) => String(value).padStart(2, "0")
 
-/** Whether a day of the calendar is one this line fires on. */
-const dayMatches = (cronLine, day) => {
-  if (!cronLine.month.values.includes(day.getMonth() + 1)) return false
-
-  const dayOfMonthRestricted = !cronLine.dayOfMonth.isEvery
-  const dayOfWeekRestricted = !cronLine.dayOfWeek.isEvery
-  const onDayOfMonth = cronLine.dayOfMonth.values.includes(day.getDate())
-  const onDayOfWeek = cronLine.dayOfWeek.values.includes(day.getDay())
-
-  // Cron's own rule: two restricted day fields are read as either, not as both. A line naming the
-  // first of the month and Mondays fires on every first and on every Monday.
-  if (dayOfMonthRestricted && dayOfWeekRestricted) return onDayOfMonth || onDayOfWeek
-  if (dayOfMonthRestricted) return onDayOfMonth
-  if (dayOfWeekRestricted) return onDayOfWeek
-
-  return true
-}
+/**
+ * Whether a day of the calendar is one the routine runs on, as Studio reads the line: a line naming the
+ * first of the month and Mondays runs on a first that is a Monday. Cron starts the entry on every first
+ * and on every Monday, and Studio refuses the ones in between.
+ */
+const dayMatches = (cronLine, day) =>
+  cronLine.month.values.includes(day.getMonth() + 1) && cronLine.dayOfMonth.values.includes(day.getDate()) && cronLine.dayOfWeek.values.includes(day.getDay())
 
 /** One field: a comma-separated list of terms, and a list of one term is the ordinary case. */
 const parseField = (field, written, raw) => {

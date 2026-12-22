@@ -40,10 +40,11 @@ Here the run `benevox-agent` opens carries the routine's id when a routine is na
 never starts without its id: the pass is its record.
 
 **Attended or not is a fact about the run**, never about how the prompt is worded: a routine id on
-the run, or in the brief, means nobody is reading the reply. Then every question goes through
+the run with a `startedAs` that is not `Session` means nobody is reading the reply. Then every question goes through
 `benevox-inbox` — `raise_escalation`, recorded on the run with `observe_run` — and the pass does not
 pause: it finishes its remaining subjects and hands its digest back, and the run is ended, never
-paused. With no routine id, the founder is in the chat and reads the digest there as well.
+paused. With no routine id, or with `startedAs` `Session`, the founder is in the chat: they are asked
+there and read the digest there as well.
 
 ## What it writes and what it never does
 
@@ -59,10 +60,9 @@ paused. With no routine id, the founder is in the chat and reads the digest ther
 
 ## The loop
 
-1. **Scope.** A subject named → that subject only. "Since the last run" → the moment: unattended,
-   the routine's previous firing — the start of the newest run in `list_runs(channelId)` carrying
-   the routine's id, other than the one you are in (`get_routine`'s last firing is this run's own
-   start); the first night, seven days ago, and say so in the digest. By hand, the founder's window;
+1. **Scope.** A subject named → that subject only. "Since the last run" → the moment: in the routine's
+   run, its previous run — the start of the newest Completed run in `list_runs(channelId, routineId)`
+   other than the one you are in; the first night, seven days ago, and say so in the digest. By hand, the founder's window;
    "since the last run" is the last Completed run of the Nightly distiller in `list_runs`, else
    seven days.
 2. **Read.** `list_insights(channelId, subjectKind?, subjectCode?, state?)` for the operation's and
@@ -98,7 +98,7 @@ paused. With no routine id, the founder is in the chat and reads the digest ther
    written. At the end, the digest (analysis reference), handed to `benevox-agent` for `end_run`'s
    summary, with one `Waiting:` line per proposal and per escalation that waits on the founder.
    The run this pass works in is ended, never paused, before you stop; "leave it open in case I
-   want more" is refused — more is the next run. When a routine fired it, Studio files its headline
+   want more" is refused — more is the next run. When it is a routine's, Studio files its headline
    and summary in the founder's inbox as the run's report: send no message about it.
 
 ## Where the proposal lands

@@ -91,7 +91,8 @@ export const systemCrontab = Object.freeze({
 export const quoteForShell = (text) => `'${text.replaceAll("'", ESCAPED_SINGLE_QUOTE)}'`
 
 /**
- * Appends one marked line, and refuses when this routine already has one.
+ * Writes one marked line, in the place of the one this routine may already have. The crontab is
+ * written once, so there is no moment with neither.
  *
  * @param {object} options
  * @param {string} options.routineId the routine the entry belongs to
@@ -109,15 +110,12 @@ export const addCronEntry = ({ routineId, cronLine, projectDirectory, command, s
   if (!command) throw new Error("A crontab entry needs the command to run.")
   if (!searchPath) throw new Error("A crontab entry needs the PATH the harness is started with, because cron's own carries none of the places a harness is installed.")
 
-  const contents = crontab.read()
-  if (parseEntries(contents).some((entry) => entry.routineId === routineId)) {
-    throw new Error(`This machine already carries a crontab entry for routine ${routineId}. Remove it first: benevox schedule remove --routine ${routineId}.`)
-  }
-
   const wrapped = `${DIRECTORY_CHANGE} ${quoteForShell(projectDirectory)} && ${SEARCH_PATH_VARIABLE}=${quoteForShell(searchPath)} ${command}`
   const line = `${cronLine.raw} ${wrapped.replaceAll(PERCENT, ESCAPED_PERCENT)} ${MARKER}${routineId}`
 
-  crontab.write(`${contents.replace(/\n*$/, "")}\n${line}\n`.replace(/^\n+/, ""))
+  const others = linesOf(crontab.read()).filter((other) => markerOf(other) !== routineId)
+
+  crontab.write(`${others.join("\n").replace(/\n*$/, "")}\n${line}\n`.replace(/^\n+/, ""))
 
   return { routineId, cronLine: cronLine.raw, projectDirectory, command, installedAs: line }
 }
@@ -133,8 +131,7 @@ export const addCronEntry = ({ routineId, cronLine, projectDirectory, command, s
 export const removeCronEntry = ({ routineId, crontab = systemCrontab }) => {
   requireRoutineId(routineId)
 
-  const contents = crontab.read()
-  const lines = contents.length === 0 ? [] : contents.replace(/\n$/, "").split("\n")
+  const lines = linesOf(crontab.read())
   const removed = lines.filter((line) => markerOf(line) === routineId)
 
   if (removed.length === 0) return { removed: [] }
@@ -151,6 +148,8 @@ export const removeCronEntry = ({ routineId, crontab = systemCrontab }) => {
  * @returns {Array<{routineId: string, cronLine: string, projectDirectory: string, command: string, installedAs: string}>}
  */
 export const listCronEntries = ({ crontab = systemCrontab } = {}) => parseEntries(crontab.read())
+
+const linesOf = (contents) => (contents.length === 0 ? [] : contents.replace(/\n$/, "").split("\n"))
 
 const parseEntries = (contents) => {
   if (contents.length === 0) return []

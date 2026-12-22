@@ -66,7 +66,7 @@ Handed to `benevox-agent` for the run's summary. In this order, plain lines, cou
 
 The summary also carries `Next:`, and one `Waiting:` line per proposal — "Waiting: founder applies
 or rejects the Potential niches shortlist proposal on Studio → Insights" — and per escalation, so
-the next boot names them. The run is ended, never paused; when a routine fired it, Studio files the headline and
+the next boot names them. The run is ended, never paused; when it is a routine's, Studio files the headline and
 this summary in the founder's inbox as the run's report.
 
 No recommendation the founder did not ask for, and no insight of the pass's own.

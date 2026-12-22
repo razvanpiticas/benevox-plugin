@@ -159,7 +159,9 @@ export const planTasks = (cronLine) => {
 }
 
 /**
- * Writes the routine's script and one task per time of day, and refuses when it already has one.
+ * Writes the routine's script and one task per time of day, in the place of what this routine may
+ * already have: a task of the same name is written over, and one left over from more times of day is
+ * deleted last, so a creation that fails leaves the old ones firing.
  *
  * @param {object} options
  * @param {string} options.routineId the routine the tasks belong to
@@ -177,11 +179,7 @@ export const addTasks = ({ routineId, cronLine, projectDirectory, command, run =
   if (!command) throw new Error("A Task Scheduler entry needs the command to run.")
 
   const planned = planTasks(cronLine)
-
-  if (listTasks({ routineId, run, files }).length > 0) {
-    throw new Error(`This machine already carries a Task Scheduler entry for routine ${routineId}. Remove it first: benevox schedule remove --routine ${routineId}.`)
-  }
-
+  const before = listTasks({ routineId, run, files })
   const scriptPath = pathOfScript(routineId, files)
   const action = `${COMMAND_PROMPT} "${scriptPath}"`
 
@@ -191,7 +189,7 @@ export const addTasks = ({ routineId, cronLine, projectDirectory, command, run =
 
   files.write(scriptPath, buildScript(routineId, projectDirectory, command))
 
-  return planned.map((task, index) => {
+  const written = planned.map((task, index) => {
     const taskName = index === 0 ? `${TASK_NAME_PREFIX}${routineId}` : `${TASK_NAME_PREFIX}${routineId} ${index + 1}`
     const startTime = `${pad(task.hour)}:${pad(task.minute)}`
     const args = ["/Create", "/SC", task.scheduleType]
@@ -210,6 +208,11 @@ export const addTasks = ({ routineId, cronLine, projectDirectory, command, run =
       installedAs: `${taskName}: ${action} → ${DIRECTORY_CHANGE} "${projectDirectory}" && ${command}`,
     }
   })
+
+  const names = written.map((task) => task.taskName)
+  for (const { taskName } of before.filter((task) => !names.includes(task.taskName))) run(["/Delete", "/TN", taskName, "/F"])
+
+  return written
 }
 
 /**

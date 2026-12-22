@@ -39,12 +39,12 @@ Here the operation is the work, so what `benevox-agent` hands back is Producer's
 
 ## Attended only
 
-Pick a niche runs with the founder in the chat, and only then. A session a routine fired — the
-brief names a routine, or the run you were handed carries a `routineId` — does not start it:
+Pick a niche runs with the founder in the chat, and only then. A session a schedule started —
+the run you were handed carries a `routineId`, and its `startedAs` is not `Session` — does not start it:
 `start_run` would answer "Pick a niche runs only with the founder present." and no run starts. Do
 not try. Inside the routine's own run, send one message through `benevox-inbox` saying the routine
 asked for Pick a niche and that it waits for the founder, and hand back. The wording of the prompt
-is not the test; the routine id is.
+is not the test; the run is.
 
 ## The loop
 
@@ -229,7 +229,7 @@ completed. Never repeat a completed procedure: a repeated write is a duplicate o
 
 The `benevox` skill's table and `benevox-studio`'s, plus:
 
-- "Pick a niche runs only with the founder present." — a routine fired this session. No run
+- "Pick a niche runs only with the founder present." — a schedule started this session. No run
   started; see [Attended only](#attended-only).
 - "Producer is paused. Set it to Active on Studio → Agents to boot it." — say it as it came, stop.
 - "This channel already has a draft niche. Finish or delete it first." — from `create_niche`; there

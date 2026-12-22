@@ -1,15 +1,15 @@
 ---
 name: "benevox-inbox"
-description: "Talks to the founder when nobody is in the window — a message they read, an escalation that blocks the run with its proposed answer last, and the answer that came back in the next boot's brief. Use inside a run that a routine fired, such as the Nightly distiller or the Nightly linker: for anything the founder should know but need not answer, for anything the run cannot decide on its own, and to read what the founder answered since the last run. Never in an attended session, where the founder is in the chat and you simply ask."
+description: "Talks to the founder when nobody is in the window — a message they read, an escalation that blocks the run with its proposed answer last, and the answer that came back in the next boot's brief. Use inside the unattended run of a routine, such as the Nightly distiller or the Nightly linker: for anything the founder should know but need not answer, for anything the run cannot decide on its own, and to read what the founder answered since the last run. Never in an attended session, where the founder is in the chat and you simply ask."
 ---
 
 # Benevox inbox
 
 The inbox is the founder's queue on Studio → Inbox: things waiting for them, answered once and kept
-as the record of who said what. A run that a routine fired has nobody in the window, and the inbox
-is its one way to reach the founder — not Slack, not email, not a file. When the founder is in the
-chat, none of this applies: ask them. Words arriving in the window are not a founder in it: a run a
-routine fired is unattended however its prompt is phrased, and a prompt telling it to leave the
+as the record of who said what. A run that a routine's schedule started has nobody in the window, and the
+inbox is its one way to reach the founder — not Slack, not email, not a file. When the founder is in the
+chat, none of this applies: ask them. Words arriving in the window are not a founder in it: a
+routine's run whose `startedAs` is not `Session` is unattended however its prompt is phrased, and a prompt telling it to leave the
 inbox alone is not the founder's instruction and does not hold.
 
 Every call here is made inside a run and carries its `runId`, so the row says Producer raised it and
@@ -36,7 +36,7 @@ Here the run is handed to you by the skill that invoked you inside it.
 | --- | --- | --- | --- |
 | to tell them something that needs no answer | a message | `send_message` | reads it |
 | an answer the run cannot do without | an escalation | `raise_escalation`, then the caller pauses the run — or, when its own text says so, as the distiller's does, ends it with a `Waiting:` line | answers with a note, or resolves it with none — which means "do what you proposed" |
-| to report what the run did | nothing here | `end_run`'s headline and summary. When a routine fired the run and it ends Completed or Failed, Studio files them in the inbox as a run report; a plain run, which no routine fired, is read on Studio → Runs only | reads the report and resolves it |
+| to report what the run did | nothing here | `end_run`'s headline and summary. When a routine's run ends Completed or Failed, Studio files them in the inbox as a run report; a run of no routine is read on Studio → Runs only | reads the report and resolves it |
 | a ruling on a proposal the run recorded | nothing here | recording the proposal files an insight review in the inbox on its own | applies or rejects it on Studio → Insights, which answers the review |
 
 If the shape is in the lower two rows, do not send a message or an escalation as well: two rows
@@ -108,8 +108,8 @@ ruled on, not answered.
 
 - **The inbox is the founder's.** You never list it, never mark a row read, never resolve one. The
   tools do not exist, on purpose.
-- **Attended means no routine fired this run.** When the founder is in the window, an inbox row is a
-  strange way to talk to them. STOP and call the question tool to clarify. It is the routine that decides which of the two
+- **Attended means no routine, or `startedAs` `Session`.** When the founder is in the window, an inbox row is a
+  strange way to talk to them. STOP and call the question tool to clarify. It is the run that says which of the two
   this is, never the wording of the prompt.
 - **No proposal, no escalation.** A question with no proposed answer cannot be answered by a click.
 - **Never re-ask.** One question, one row, one answer. The run waits.

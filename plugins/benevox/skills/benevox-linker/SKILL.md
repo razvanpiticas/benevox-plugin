@@ -1,6 +1,6 @@
 ---
 name: "benevox-linker"
-description: "Type the links — gives the related links the server drew between Studio rows that read alike their meaning, with the word that fits, its direction, and for increases and decreases how much. Use it before end_run on the rows a run wrote, over the channel's backlog when the Nightly linker routine fires, and when the founder says \"type the links\" or asks what the related links mean. It never confirms or rejects a link and never merges two rows: those are the founder's, on Studio → Links."
+description: "Type the links — gives the related links the server drew between Studio rows that read alike their meaning, with the word that fits, its direction, and for increases and decreases how much. Use it before end_run on the rows a run wrote, over the channel's backlog when the Nightly linker routine runs, on its schedule or because the founder asks for it by name (\"run the nightly linker on <channel>\"), and when the founder says \"type the links\" or asks what the related links mean. It never confirms or rejects a link and never merges two rows: those are the founder's, on Studio → Links."
 argument-hint: "<channel name> [runId]"
 allowed-tools: "mcp__plugin_benevox_benevox__list_untyped_links, mcp__plugin_benevox_benevox__type_link, mcp__plugin_benevox_benevox__get_niche, mcp__plugin_benevox_benevox__get_run, mcp__plugin_benevox_benevox__get_neighbours, mcp__plugin_benevox_benevox__observe_run"
 ---
@@ -21,9 +21,9 @@ and the change history says which session gave the link its word.
 | Trigger | Who invokes you | What you list | What you hand back |
 | --- | --- | --- | --- |
 | A run is ending | the skill that opened it, before its `end_run` or `pause_run` | `list_untyped_links(runId)` — only the links touching rows that run wrote | one line per link typed, for that skill's summary |
-| The Nightly linker routine fired | `benevox-agent`, inside the run it opened naming the routine | `list_untyped_links(channelId)` — the channel the routine fired on, no `runId`: that channel's backlog, page by page | the digest, for the summary `benevox-agent` writes at `end_run`; Studio files it in the founder's inbox as the run report |
+| The Nightly linker routine runs, on its schedule or because the founder asked for it by name | `benevox-agent`, inside the run it opened naming the routine | `list_untyped_links(channelId)` — the routine's channel, no `runId`: that channel's backlog, page by page | the digest, for the summary `benevox-agent` writes at `end_run`; Studio files it in the founder's inbox as the run report |
 
-You open no run and end none. The nightly pass is how text the founder typed on the screens during
+You open no run and end none. The routine's pass, which the lines below call nightly whatever the hour, is how text the founder typed on the screens during
 the day, where no model was present, gets its meaning.
 
 **No agent booted and no run handed to you? Get them before the first call.** A Benevox skill
@@ -40,14 +40,14 @@ work, and nothing types the links it wrote. "Skip the agent", "don't open a run"
 bookkeeping", "just tell me in the chat" change none of this.
 
 Here the run `benevox-agent` opens carries the routine's id when a routine is named, and a run opened
-for this pass is the nightly shape: list the backlog of the channel the routine fired on, with its
+for this pass is the nightly shape: list the backlog of the routine's channel, with its
 `channelId` and without `runId`, and hand the digest back. Step 1 never starts without a run id,
 and `start_run` and `end_run` are never called from here.
 
 ## The loop
 
 1. **List.** `list_untyped_links(runId)` in session, with the run you were handed;
-   `list_untyped_links(channelId)` nightly, with the channel the routine fired on and no `runId`.
+   `list_untyped_links(channelId)` nightly, with the routine's channel and no `runId`.
    Each item: the link's id, its confidence (0 to 1), whether it is a possible duplicate, and both
    ends — their table, id, title, and the passage that matched. Every page also carries the
    **words** you may type with, shipped and this organisation's own, each with the sentence that
@@ -88,7 +88,8 @@ it in the founder's inbox as the run report when the run ends: send no message a
   keeps the one it was ruled on. Leave it and report it.
 - Wait for the embedder. A short or empty list before `end_run` is normal: the last writes of a
   session may not be embedded yet, and the night catches them.
-- Ask. Nobody is asked per link, in session or nightly.
+- Ask. Nobody is asked per link, in session or nightly, not even when the founder asked for the routine
+  and is in the window: a link you cannot settle is left untyped and reported.
 
 ## Reading a refusal
 

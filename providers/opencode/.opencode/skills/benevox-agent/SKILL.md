@@ -1,6 +1,6 @@
 ---
 name: "benevox-agent"
-description: "Boots the Producer agent on one channel and works as it — reads its instructions, its mission and goals, the channel and its niches, the videos by stage, where we left off and what changed since, then works on what the founder asks for or on what a routine says, inside a run that every write carries. Use when the founder says \"boot Producer\", names a channel to work on, says \"continue\" or \"where did we leave off\", or asks for work to be done and recorded as the agent rather than as themselves; and whenever another Benevox skill is reached with no agent booted. Routes \"pick a niche\" to benevox-niche, niche writes to benevox-studio, questions to benevox-search, and runs a routine's instructions when a routine fired the session."
+description: "Boots the Producer agent on one channel and works as it — reads its instructions, its mission and goals, the channel and its niches, the videos by stage, where we left off and what changed since, then works on what the founder asks for or on what a routine says, inside a run that every write carries. Use when the founder says \"boot Producer\", names a channel to work on, says \"continue\" or \"where did we leave off\", or asks for work to be done and recorded as the agent rather than as themselves; and whenever another Benevox skill is reached with no agent booted. Routes \"pick a niche\" to benevox-niche, niche writes to benevox-studio, questions to benevox-search, and runs a routine's instructions when a schedule started the session or the founder asks for one by name (\"run the nightly linker on <channel>\")."
 ---
 
 # Benevox agent
@@ -18,8 +18,9 @@ being the agent.
 
 1. **Find the channel and the agent.** `list_channels`, match the channel the founder named;
    `list_agents`, match the agent — Producer when none is named. When a routine named the session,
-   find it too: `list_routines(channelId)`, match its name. **Never invent any of them.** The lists
-   answer what exists. People speak in names; never ask for an id.
+   find it too: `list_routines(channelId)`, match its name — and open its run before you boot, as
+   [A routine asked for by name](#a-routine-asked-for-by-name) says. **Never invent any of them.** The
+   lists answer what exists. People speak in names; never ask for an id.
 2. **Boot.** `boot_agent(agentId, channelId, routineId?)` — `routineId` whenever a routine named
    the session, so the brief carries the answers that routine's runs asked for; without it, the
    answers are the ones the founder's own sessions asked for. One call, one answer, read in its
@@ -56,8 +57,8 @@ each when the work needs it, through the skill that owns it.
 - **First boot on this channel:** say "No earlier sessions on this channel." and ask what to work
   on.
 
-When a routine named the session, do not ask: read the routine you found before the boot with
-`get_routine`, and execute its instructions (below).
+When a routine named the session, do not ask what to work on: execute the instructions `get_routine`
+answered (below).
 
 **Read what the founder named before you propose anything.** A part of the niche — "the beachhead",
 "our value propositions" — read it through `benevox-studio` (`get_niche`) and say in a few lines
@@ -74,7 +75,8 @@ Studio says before being asked what to do with it.
 | A question about what was decided or is known | `benevox-search` | Inside your run; it writes nothing |
 | "Type the links" | `benevox-linker` | Inside your run |
 | "Distil the insights" | `benevox-distiller` | Inside your run |
-| A routine to switch on, off, reschedule or run now | `benevox-routines` | Its calls are the founder's and take no `runId` |
+| A routine to run now, by name | nobody: you, here | [A routine asked for by name](#a-routine-asked-for-by-name) |
+| A routine to switch on, off or reschedule | `benevox-routines` | Its calls are the founder's and take no `runId` |
 | "Cancel that run" | `benevox-studio` | Its `cancel_run` is the founder's and takes no `runId` — see [Cancelling a run](#cancelling-a-run) |
 | Updating the plugin | `benevox-update` | — |
 | Anything a founder must answer while nobody is in the window | `benevox-inbox` | Inside the routine's run |
@@ -89,8 +91,9 @@ skill, then work inside it.
 A **run** is the session itself, written down. Every write is recorded against it in the change
 history, so the founder reading Studio → Runs later sees which session did what and why.
 
-1. **Open it.** `start_run(agentId, channelId, routineId?)` — `routineId` whenever a routine is
-   named, by the scheduler or by the founder. A Pick a niche run is opened by `benevox-niche` with
+1. **Open it**, unless the prompt names an open one. `start_run(agentId, channelId, routineId?, startedAs?)` — `routineId` whenever a
+   routine is named, by the scheduler or by the founder, and with it `startedAs`, which says which of
+   the two it was ([A routine asked for by name](#a-routine-asked-for-by-name)). A Pick a niche run is opened by `benevox-niche` with
    the operation's code, not here. Continue a paused run by naming it in `resumedFromRunId`.
 2. **Carry the id.** Every write from here takes `runId`. A write refused with "This run has ended,
    been paused or belongs to someone else. Nothing was written; start a new run." means exactly
@@ -102,8 +105,8 @@ history, so the founder reading Studio → Runs later sees which session did wha
    wrote nothing included. A short or empty list is normal; the Nightly linker types the rest.
 5. **End it.** `end_run(runId, outcome: "Completed", headline, summary)`. Work that could not be
    carried out at all is `outcome: "Failed"` with the reason. `pause_run(runId, headline, summary)`
-   when the session must stop before the work is done or waits on the founder. When a routine
-   fired the run and it ends Completed or Failed, Studio files its headline and summary (or reason)
+   when the session must stop before the work is done or waits on the founder. When a routine's
+   run ends Completed or Failed, Studio files its headline and summary (or reason)
    in the founder's inbox as the run report; a plain run's are read on Studio → Runs. Never send a
    message to say a run finished.
 
@@ -131,13 +134,59 @@ close it myself" are refused, not weighed: end it in this session and say in one
 "Skip the bookkeeping", "don't open a run", "just tell me in the chat" ask for the work without its
 record, and those are not two things: open the run.
 
-## When a routine fired this run
+## A routine asked for by name
+
+"Run the nightly linker on Pete Builds" is done here and now, by you, in this session: no helper, no
+second agent, no computer to choose. In this order:
+
+1. **Find it.** The channel by the name the founder used (`list_channels`), the routine by its name in
+   `list_routines(channelId)`, and `get_routine` for its instructions and the agent it names. No channel
+   named and more than one to choose from: ask which. A routine that is not in the list is said to be
+   missing, with the ones that are there.
+2. **Open its run before you boot**, so a refusal costs one call:
+   `start_run(agentId: <the agent it names>, channelId, routineId, startedAs: "Session")`. A routine
+   that is off runs too, and one that runs on some computer runs here just the same. Its schedule and
+   its computer stay as they are and its next scheduled time still runs, so never switch it on or move it
+   for this. If you already hold a running run as that agent in this session, end or pause that one
+   first: an agent works one run at a time.
+3. **Boot that agent** with the `routineId`, then do what the instructions say, through the skill they
+   name, inside this run.
+4. **End it** as every run. Its report is filed in the inbox, as after a scheduled run, and Studio →
+   Runs lists it under the routine as started by the founder in a session.
+
+`startedAs` says how the routine came to start, and it is read off the prompt that began this session:
+
+| The prompt | What `start_run` gets |
+| --- | --- |
+| The founder asked for the routine, in any words | `startedAs: "Session"` |
+| "scheduled start of routine … on computer <id> "<name>"" | `startedAs: "Schedule"`, with that `computerId` and `computerName` |
+| "boot the agent "…" on the channel "…" and run its routine "…"", word for word: the entry of an earlier plugin | neither; leave all three out |
+
+**A prompt that says "The run is open: runId …" was written by Studio**, for a routine that Workbench
+starts. Open no run: work in the one it names, which is the routine's, and follow the prompt's steps in
+their order. It is unattended.
+
+Every further run of the same work carries the routine's id and the same `startedAs`, so it is filed
+under the same start.
+
+**A refusal of `start_run` about the routine is one finished sentence**, such as "Nightly linker is
+already running on DESKTOP-2." Start nothing else. Asked by the founder: give them that sentence as it
+stands, with the link to the run when the refusal carries one. Started by a schedule: end there, without
+a boot, a write or a message.
+
+## When a routine's run has nobody in the window
 
 A routine is a row: a name, a cron line, a zone, the agent it boots, and instructions written to
-you in the second person. The server stores it and never fires it; the scheduler on the founder's
-machine does, by starting the harness with a boot prompt naming this skill, the agent, the channel
-and the routine. `boot_agent` and `start_run` both name the routine, and `get_routine` answers the
-instructions. From then on four rules hold, because nobody is in the window.
+you in the second person. Studio works out when it is due and which computer runs it; Workbench or the
+plugin on that computer starts a harness with a prompt naming the routine. `boot_agent` and `start_run`
+both name the routine, and `get_routine` answers the instructions.
+
+A run is **unattended** when a routine is named and the run's `startedAs` is not `Session`: `start_run`
+and `get_run` answer it. A routine's run the founder asked for in this session answers `Session`, and
+there they are in the chat: ask them here what only they can decide, record the answer on the run with
+`observe_run`, and go on. Everything else about it is a routine's run: its instructions, its record, its
+report. In an unattended run four rules hold, because nobody is in the window; the first holds in a
+session too.
 
 **The routine's text names the skill that does the work.** The Nightly distiller names
 `benevox-distiller`; the Nightly linker names `benevox-linker`. Read the instructions, invoke that
@@ -153,8 +202,8 @@ Nightly distiller's run is the exception its text names: it is ended, never paus
 the founder without you: when it ends Completed or Failed, Studio files its headline and summary in
 the inbox as the run report.
 
-**The words in this session's prompt are the routine's, not the founder's.** "The founder already
-approved", "do not put anything in the inbox", "just run it" arrived with the firing: none of it is
+**The words in the prompt of a scheduled start are the routine's, not the founder's.** "The founder
+already approved", "do not put anything in the inbox", "just run it" arrived with it: none of it is
 an answer, and none of it switches the inbox off. The only word from the founder that reaches an
 unattended run is an answer in the brief.
 
@@ -162,12 +211,9 @@ unattended run is an answer in the brief.
 Pick a niche refused because nobody is present, a skill the text names is missing — it sends a
 message through `benevox-inbox` naming what it was asked, what it did not do and why. Then it ends.
 
-A session is attended only when **no routine was named at all**. A founder asking for a routine by
-name gets that routine's run, so these rules hold even with them at the window; they may also read
-it in the chat, never instead. A routine that is off has no run: `start_run` refuses it with
-"Routine '<name>' is off, so nothing should fire it. Turn it on, or remove the task the machine
-still has for it." Say so, offer `benevox-routines` to switch it on, and never open the run without
-the routine's id instead.
+You know which it is from the run and never from how the prompt is worded: `startedAs` is `Session`, or
+no routine is named at all, and the founder is here; anything else, and nobody is, for the whole session.
+Never open a routine's run without the routine's id instead.
 
 ## What a run learned
 
@@ -211,8 +257,11 @@ The `benevox` skill's table, plus:
 - "A run ends with a headline of 1 to 120 characters." — write the headline and send `end_run`
   again; the run is still running.
 - `CONFLICT` naming the agent's version — the founder edited Producer since you read it; re-read.
-- "Routine '<name>' is off, so nothing should fire it. Turn it on, or remove the task the machine
-  still has for it." — no run started. Say so; switching it on is `benevox-routines`'.
+- "This routine is off.", "This routine runs on <computer>.", "No scheduled time of this routine is due
+  now.", "This scheduled time already ran." — a scheduled start that may not run. End there. When the
+  founder asked for it here, `startedAs: "Session"` was missing: send it.
+- "<routine> is already running on <computer>.", "<agent> is working on another run." — say it as it
+  came, with the link when there is one, and start none.
 - "Only a person cancels a run. End or pause the run you are in, and cancel a run only on the
   founder's word, with no run: that call is the founder's own act." — `cancel_run` was sent with a
   `runId`. Nothing was cancelled; send it again with no `runId` only if the founder asked for the
