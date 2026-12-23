@@ -45,6 +45,9 @@ import {
 /** The command this module answers to, as `benevox.mjs` dispatches it. */
 export const SCHEDULE_COMMAND = "schedule"
 
+/** The platform whose scheduler is Task Scheduler rather than cron. */
+const WINDOWS = "win32"
+
 /** What `schedule` can be asked to do. */
 export const ACTIONS = Object.freeze({ COMPUTER: "computer", ADD: "add", REMOVE: "remove", LIST: "list" })
 
@@ -75,8 +78,11 @@ export const HARNESSES = Object.freeze({
     // a deprecated compatibility flag, and authentication reuses the CLI credentials saved on this
     // machine. Whether those credentials reach a run nobody started by hand is proved by running the
     // routine once by hand, not promised here. That sandbox has no network unless its own setting
-    // gives it one, and a routine's instructions may name a page to read.
-    buildArguments: (prompt, quote) => `exec ${quote(prompt)} --sandbox workspace-write -c sandbox_workspace_write.network_access=true`,
+    // gives it one, and a routine's instructions may name a page to read. On Windows Codex takes
+    // "workspace-write" for "read-only" until its sandbox there is chosen, and then runs no command
+    // that writes or reaches a page; "unelevated" is the one that needs no administrator. Outside a
+    // git repository `codex exec` stops at once unless told otherwise. Checked live against 0.179.0.
+    buildArguments: (prompt, quote, platform) => `exec ${quote(prompt)} --skip-git-repo-check --sandbox workspace-write -c sandbox_workspace_write.network_access=true${platform === WINDOWS ? " -c windows.sandbox=unelevated" : ""}`,
   },
 })
 
@@ -116,9 +122,6 @@ const SEARCH_DAYS = 366 * 8
  * of the crontab, which it would split — so a prompt carrying one is refused.
  */
 const LINE_BREAK = /[\r\n]/
-
-/** The platform whose scheduler is Task Scheduler rather than cron. */
-const WINDOWS = "win32"
 
 /**
  * Reads the arguments of one `schedule` call, and refuses anything it cannot act on.
@@ -269,16 +272,18 @@ export const machineTimeZone = () => Intl.DateTimeFormat().resolvedOptions().tim
  * @param {string} prompt the boot prompt the skill composed
  * @param {function} quote how one argument is quoted for the shell the entry is read by
  * @param {string} programPath the harness's full path on this machine, as `locateProgram` found it
+ * @param {string} platform the platform the entry runs on
  * @returns {string} the command, ready to be written into a crontab line or a task's action
  */
-export const buildHarnessCommand = (harnessId, prompt, quote, programPath) => {
+export const buildHarnessCommand = (harnessId, prompt, quote, programPath, platform) => {
   const harness = HARNESSES[harnessId]
   if (!harness) throw new Error(`"${harnessId}" has no verified non-interactive command. Only ${Object.keys(HARNESSES).join(" and ")} do.`)
   if (!prompt) throw new Error("A scheduled entry needs the boot prompt the harness is started on.")
   if (typeof quote !== "function") throw new Error("buildHarnessCommand requires the quoting this machine's scheduler reads.")
   if (!programPath) throw new Error(`A scheduled entry starts ${harness.displayName} by its full path, and none was given.`)
+  if (!platform) throw new Error("buildHarnessCommand requires the platform the entry runs on.")
 
-  return `${quote(programPath)} ${harness.buildArguments(prompt, quote)}`
+  return `${quote(programPath)} ${harness.buildArguments(prompt, quote, platform)}`
 }
 
 /**
@@ -357,7 +362,7 @@ const reportInstall = (scheduler, request, machine) => {
   const cronLine = parseCronLine(request.cron)
   const nextFire = nextFireTime(cronLine, machine.now)
   const programPath = locateProgram(HARNESSES[request.harness].program, machine)
-  const command = buildHarnessCommand(request.harness, request.prompt, scheduler.quote, programPath)
+  const command = buildHarnessCommand(request.harness, request.prompt, scheduler.quote, programPath, machine.platform)
   const written = [scheduler.add({ routineId: request.routineId, cronLine, projectDirectory: request.projectDirectory, command, searchPath: machine.searchPath })].flat()
 
   console.log(`Installed "${request.name}" in this machine's ${scheduler.displayName}, for ${HARNESSES[request.harness].displayName}.`)

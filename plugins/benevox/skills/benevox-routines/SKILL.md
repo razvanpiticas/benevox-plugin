@@ -68,7 +68,7 @@ Scheduler task per time of day, named `Benevox <id>` (then `Benevox <id> 2`, …
 script under `%LOCALAPPDATA%\Benevox\schedule\<id>.cmd` that changes to the directory and starts the
 harness. The harness command is
 `<path to claude> -p "<prompt>" --permission-mode auto --permission-prompts none` for Claude Code and
-`<path to codex> exec "<prompt>" --sandbox workspace-write -c sandbox_workspace_write.network_access=true`
+`<path to codex> exec "<prompt>" --skip-git-repo-check --sandbox workspace-write -c sandbox_workspace_write.network_access=true` (on Windows also `-c windows.sandbox=unelevated`)
 for Codex, the program by the full path the installer's PATH finds it at. An entry the routine already has
 is written over. `remove` finds the entry by the routine id it stamped and says
 "nothing installed" when there is none. `list` prints every entry the command made.

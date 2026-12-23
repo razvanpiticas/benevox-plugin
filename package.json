@@ -1,6 +1,6 @@
 {
   "name": "benevox",
-  "version": "0.1.0+74f1569ca091",
+  "version": "0.1.0+0602d89b8637",
   "description": "Installs the Benevox skill and MCP server into a project, for harnesses with no plugin system.",
   "type": "module",
   "engines": {
