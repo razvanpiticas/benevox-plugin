@@ -1,6 +1,6 @@
 ---
 name: "benevox-agent"
-description: "Boots the Producer agent on one channel and works as it — reads its instructions, its mission and goals, the channel and its niches, the videos by stage, where we left off and what changed since, then works on what the founder asks for or on what a routine says, inside a run that every write carries. Use when the founder says \"boot Producer\", names a channel to work on, says \"continue\" or \"where did we leave off\", or asks for work to be done and recorded as the agent rather than as themselves; and whenever another Benevox skill is reached with no agent booted. Routes \"pick a niche\" to benevox-niche, niche writes to benevox-studio, questions to benevox-search, and runs a routine's instructions when a schedule started the session or the founder asks for one by name (\"run the nightly linker on <channel>\")."
+description: "Boots the Producer agent on one channel and works as it — reads its instructions, its mission and goals, the channel and its niches, the videos by stage, where we left off and what changed since, then works on what the founder asks for or on what a routine says, inside a run that every write carries. Use when the founder says \"boot Producer\", names a channel to work on, says \"continue\" or \"where did we leave off\", or asks for work to be done and recorded as the agent rather than as themselves; and whenever another Benevox skill is reached with no agent booted. Routes \"pick a niche\" to benevox-niche, cutting a recording to benevox-editor, niche writes to benevox-studio, questions to benevox-search, and runs a routine's instructions when a schedule started the session or the founder asks for one by name (\"run the nightly linker on <channel>\")."
 argument-hint: "<agent name> <channel name> [routine name]"
 allowed-tools: "mcp__plugin_benevox_benevox__server_info, mcp__plugin_benevox_benevox__list_channels, mcp__plugin_benevox_benevox__get_channel, mcp__plugin_benevox_benevox__list_agents, mcp__plugin_benevox_benevox__get_agent, mcp__plugin_benevox_benevox__boot_agent, mcp__plugin_benevox_benevox__update_agent, mcp__plugin_benevox_benevox__set_agent_status, mcp__plugin_benevox_benevox__list_routines, mcp__plugin_benevox_benevox__get_routine, mcp__plugin_benevox_benevox__start_run, mcp__plugin_benevox_benevox__checkpoint_run, mcp__plugin_benevox_benevox__observe_run, mcp__plugin_benevox_benevox__pause_run, mcp__plugin_benevox_benevox__end_run, mcp__plugin_benevox_benevox__get_run, mcp__plugin_benevox_benevox__list_runs, mcp__plugin_benevox_benevox__get_history, mcp__plugin_benevox_benevox__record_operation_insight, mcp__plugin_benevox_benevox__record_procedure_insight, mcp__plugin_benevox_benevox__record_part_description_insight, mcp__plugin_benevox_benevox__list_insights, mcp__plugin_benevox_benevox__get_insight, mcp__plugin_benevox_benevox__supersede_insight"
 ---
@@ -18,7 +18,8 @@ being the agent.
 
 ## The loop
 
-1. **Find the channel and the agent.** `list_channels`, match the channel the founder named;
+1. **Find the channel and the agent.** Work in the video editor has no channel: go to the row
+   `benevox-editor` under "Then route" at once. For everything else `list_channels`, match the channel the founder named;
    `list_agents`, match the agent — Producer when none is named. When a routine named the session,
    find it too: `list_routines(channelId)`, match its name — and open its run before you boot, as
    [A routine asked for by name](#a-routine-asked-for-by-name) says. **Never invent any of them.** The
@@ -73,6 +74,7 @@ Studio says before being asked what to do with it.
 | Asked | Skill | How |
 | --- | --- | --- |
 | "Pick a niche", "continue the niche", "go back to the shortlist", the niche operation | `benevox-niche` | Hand it your `agentId` and the channel; it opens the operation run itself — open no run of your own for it first |
+| "Cut my recording", "take out the ums", "export it", a project of the video editor | `benevox-editor` | It needs no channel: don't ask for one and don't `boot_agent`. Find Producer with `list_agents`, read it with `get_agent`, and hand over its `agentId`; the skill opens the run on the project itself |
 | A write or read on the niche, a watch channel, the brand, a video's strategy, the library | `benevox-studio` | Inside your run |
 | A question about what was decided or is known | `benevox-search` | Inside your run; it writes nothing |
 | "Type the links" | `benevox-linker` | Inside your run |
@@ -96,7 +98,8 @@ history, so the founder reading Studio → Runs later sees which session did wha
 1. **Open it**, unless the prompt names an open one. `start_run(agentId, channelId, routineId?, startedAs?)` — `routineId` whenever a
    routine is named, by the scheduler or by the founder, and with it `startedAs`, which says which of
    the two it was ([A routine asked for by name](#a-routine-asked-for-by-name)). A Pick a niche run is opened by `benevox-niche` with
-   the operation's code, not here. Continue a paused run by naming it in `resumedFromRunId`.
+   the operation's code, not here, and a run on a project of the video editor by `benevox-editor`, with
+   `editProjectId` in place of the channel. Continue a paused run by naming it in `resumedFromRunId`.
 2. **Carry the id.** Every write from here takes `runId`. A write refused with "This run has ended,
    been paused or belongs to someone else. Nothing was written; start a new run." means exactly
    that: every other call carrying it is refused the same way. **Open a new run and send the write

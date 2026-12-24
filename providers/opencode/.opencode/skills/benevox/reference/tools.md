@@ -33,14 +33,14 @@ the whole watch channel; `add_watch_channel` and `profile_watch_channel` take no
 
 | Tool | Changes state | Takes |
 | --- | --- | --- |
-| `start_run` | **Yes** | `agentId`, `channelId`, `operationCode` for an operation run, `resumedFromRunId` to continue a paused run. For a routine, its `routineId` and `startedAs`: `Session` when the founder asked for it in this session, on or off and on whichever computer it runs, `Schedule` when an entry on a computer started it, with that `computerId` and `computerName`. The run answers how it started, and one that may not start is refused with a finished sentence |
+| `start_run` | **Yes** | `agentId`, `channelId` or, for a project of the video editor, `editProjectId`, `operationCode` for an operation run, `resumedFromRunId` to continue a paused run. For a routine, its `routineId` and `startedAs`: `Session` when the founder asked for it in this session, on or off and on whichever computer it runs, `Schedule` when an entry on a computer started it, with that `computerId` and `computerName`. The run answers how it started, and one that may not start is refused with a finished sentence |
 | `checkpoint_run` | **Yes** | `runId`, the `procedureCode` the run just finished, a note. Refused while the subject lacks what the procedure must leave on it, with the sentence saying what is missing — "Shortlist exactly three potential niches before checkpointing Potential niches shortlist (2 shortlisted).", "Every shortlisted niche needs 3 promise statements with 10 keywords each (8 of 9 complete)." |
 | `reopen_procedure` | **Yes** | `runId` (required: the operation run going back), the `procedureCode` to go back to. That procedure and every finished one after it are unfinished again; the subject keeps everything written on it; checkpoint each again as it is finished again. Refused for a procedure the run has not completed: "<procedure name> is not checkpointed." |
 | `observe_run` | **Yes** | `runId`, a note |
 | `pause_run` | **Yes** | `runId`, `headline` (1–120 characters), `summary` |
 | `end_run` | **Yes** | `runId`, `outcome` `Completed` or `Failed`, `headline` (1–120 characters), `summary`, `reason` on a failure |
 | `cancel_run` | **Yes** | `targetRunId`, the run to stop; `runId` as on every write. A person's act: send it on the founder's word with no `runId`, and the call is theirs. Sent with one, Studio refuses it with "Only a person cancels a run. End or pause the run you are in, and cancel a run only on the founder's word, with no run: that call is the founder's own act." The founder also cancels on Studio → Runs — Cancel, on a running or paused run |
-| `get_run`, `list_runs` | No | a run's events, checkpoints (each `Finished` or `Reopened`), progress and, for a routine, how it started; a channel's or a routine's runs by status |
+| `get_run`, `list_runs` | No | a run's events, checkpoints (each `Finished` or `Reopened`), progress and, for a routine, how it started; a channel's, a project's or a routine's runs by status |
 
 ## Agent
 
@@ -55,8 +55,8 @@ the whole watch channel; `add_watch_channel` and `profile_watch_channel` take no
 
 | Tool | Changes state | Takes |
 | --- | --- | --- |
-| `list_operations`, `get_operation` | No | `channelId`. The operation as this channel has it: description, validated-when and if-not, thresholds, the procedures in order — each by code, name, source and version, never its text — and a resumable run |
-| `get_procedure` | No | the procedure's code, `channelId`. Its instructions, the only read that carries them |
+| `list_operations`, `get_operation` | No | `channelId`; left out for `edit-recording`, the video editor's, which needs an active plan or trial and is not listed. The operation as this channel has it: description, validated-when and if-not, thresholds, the procedures in order — each by code, name, source and version, never its text — and a resumable run |
+| `get_procedure` | No | the procedure's code, `channelId`; left out for a procedure of the video editor. Its instructions, the only read that carries them |
 | `list_part_descriptions`, `get_part_description` | No | the part's code. What a niche part is for, as the organisation has it |
 
 ## Insights
@@ -138,6 +138,26 @@ Confirming and rejecting a link are the founder's, on Studio → Links.
 | `set_video_strategy` | **Yes** | a video's value propositions and segments, at least one of each, all of one niche |
 
 Making a draft current is the founder's, on the channel screen. No tool does it.
+
+## The video editor
+
+Every one of these needs an active plan or trial, **reading included**. Without one each is refused
+with the reason and the address of the plans. How to use them is the `benevox-editor` skill.
+
+| Tool | Changes state | Takes |
+| --- | --- | --- |
+| `list_edit_projects` | No | a part of the name, a page. The organisation's projects, the latest change first |
+| `get_edit_project` | No | the project: its recordings and how far their words are written down, its parts, its last 20 changes with author and run, the suggested cuts counted by kind, its connection, its page |
+| `read_edit_words` | No | the project, where to begin, `withWords` for single words. Sentences with what of them is kept, and the suggested cuts among them, with ids |
+| `list_planned_videos` | No | a part of the title. The planned YouTube videos, and the project each has |
+| `create_edit_project` | **Yes** | a name, a planned video. Empty: only the founder adds a recording |
+| `rename_edit_project` | **Yes** | a name, `expectedVersion` |
+| `connect_edit_project` | **Yes** | a planned video without a project |
+| `cut_words`, `bring_back_words` | **Yes** | stretches, each by its first and last word or by a recording's times; one call is one change. No version |
+| `accept_suggested_cuts` | **Yes** | kinds, or single cuts by id; how long a pause is too long. One change. No version |
+| `split_edit_piece`, `trim_edit_piece`, `move_edit_piece` | **Yes** | a part and a moment of its recording, its edges, or the part it plays before. No version |
+
+Writing down a recording's words and making the file are Workbench's own tools, not this server's.
 
 ## Watch channels
 

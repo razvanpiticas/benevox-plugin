@@ -5,6 +5,7 @@
     ".agents/skills/benevox",
     ".agents/skills/benevox-agent",
     ".agents/skills/benevox-distiller",
+    ".agents/skills/benevox-editor",
     ".agents/skills/benevox-inbox",
     ".agents/skills/benevox-linker",
     ".agents/skills/benevox-niche",

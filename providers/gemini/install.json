@@ -5,6 +5,7 @@
     ".gemini/skills/benevox",
     ".gemini/skills/benevox-agent",
     ".gemini/skills/benevox-distiller",
+    ".gemini/skills/benevox-editor",
     ".gemini/skills/benevox-inbox",
     ".gemini/skills/benevox-linker",
     ".gemini/skills/benevox-niche",

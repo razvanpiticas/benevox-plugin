@@ -39,7 +39,7 @@ is read on Studio → Runs. Neither is sent as a message.
 
 ## The menu
 
-Seven lines, in the order a founder meets the work. Each line's words are the first words of the
+Eight lines, in the order a founder meets the work. Each line's words are the first words of the
 named skill's own description, so the two cannot disagree: the build refuses a line that names no
 skill or whose skill's description does not start with its words.
 
@@ -48,13 +48,14 @@ What else I can do:
  1. Pick a niche                       — benevox-niche
  2. Read or write the niche by hand    — benevox-studio
  3. Find what we decided or know       — benevox-search
- 4. Distil the insights                — benevox-distiller
- 5. Type the links                     — benevox-linker
- 6. Routines: switch on, run now       — benevox-routines
- 7. Update the plugin                  — benevox-update
+ 4. Cut a recording into a video       — benevox-editor
+ 5. Distil the insights                — benevox-distiller
+ 6. Type the links                     — benevox-linker
+ 7. Routines: switch on, run now       — benevox-routines
+ 8. Update the plugin                  — benevox-update
 Or just say what you want written or read on the channel.
 ```
 
 Every line goes through `benevox-agent`, which boots Producer and invokes the named skill inside
-its session. `benevox-inbox` is not a line: it is how an unattended run reaches the founder, never a
+its session. Line 4 needs no channel: `benevox-agent` hands it on without a boot. `benevox-inbox` is not a line: it is how an unattended run reaches the founder, never a
 thing a founder picks.

@@ -45,4 +45,4 @@ Access is granted on Benevox's own roles screen, per tenant: `mcp:tools.read` an
 Reads working while writes answer 403 means the write permission has not been granted, or the
 token predates the grant.
 
-Version 0.1.0+bb7b1b69f251.
+Version 0.1.0+285e3f9466a2.

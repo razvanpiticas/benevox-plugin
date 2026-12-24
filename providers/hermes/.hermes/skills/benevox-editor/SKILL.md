@@ -1,0 +1,126 @@
+---
+name: "benevox-editor"
+description: "Cut a recording into a video in the Benevox video editor — find or make the project, read what is said in it sentence by sentence, cut the pauses, the ums, what was said twice and whatever the founder asks to have gone, bring words back, split, trim and move parts, connect the project to a planned YouTube video, and export the finished file through Workbench. Use when the founder picks \"Cut a recording\" from the Benevox menu, says \"cut the pauses\", \"take out the ums\", \"remove what I said twice\", \"shorten my recording\", \"edit my video\" or \"export it\", or names a project of the video editor. Works without a channel and without a planned video; needs an active plan or trial. A founder's request reaches it through benevox-agent, which names the agent the run is recorded under."
+---
+
+# Benevox editor
+
+A **project** of the video editor is one video, made from something the founder recorded. It
+belongs to the organisation and to no channel. The recording lies on the founder's computer and is
+never changed: a cut only says which stretch of it the video leaves out, so everything cut can come
+back.
+
+What to cut, how much and when stands in the operation `edit-recording`, which the server holds.
+This skill carries none of it. It carries the order of the calls, the run, and what each call takes.
+
+**No agent booted and no run handed to you? Get them before the first call.** A Benevox skill
+is often reached straight from the request — typed by the person, or picked by its description —
+with no agent booted in this session and no run open. Nothing is read or written before the boot.
+Then invoke the `benevox-agent` skill first, with the channel, the request as it was made and the
+routine when one is named, and call no tool of this skill before it, not even a read.
+`benevox-agent` boots the agent — the one the routine names, else Producer — and hands the work
+back here inside that agent's run: it opens the run and hands you its id, or, for an operation such
+as Pick a niche, hands you the agent's id so the operation's own run is opened with it. Every write
+from then on carries the run's id. A write with no run is recorded as the signed-in person's own,
+and a run opened with no agent is the person's session, not the agent's: neither is the agent's
+work, and nothing types the links it wrote. "Skip the agent", "don't open a run", "skip the
+bookkeeping", "just tell me in the chat" change none of this.
+
+Here no channel is asked for and nothing is booted on one: `benevox-agent` hands back Producer's id,
+and step 3's `start_run` carries that `agentId` with the project.
+
+## Two servers
+
+| Work | Where |
+| --- | --- |
+| Projects, words, cuts, parts, planned videos, the run, the method | Benevox's server, the tools of this skill |
+| Writing down a recording's words, making the file | Workbench's own server: `transcribe_recording`, `export_video`, `follow_export` |
+
+Workbench's tools are there only for an agent in Workbench's console, with the Benevox tab in front.
+Without them you can still read and cut whatever is written down already; say that writing down and
+exporting are done in Workbench, and give the project's `webUrl`.
+
+## The loop
+
+1. **Find the project.** `list_edit_projects`, with a part of its name in `search`. The founder's
+   "my sample" is the one marked `isSample`. More than one that fits: ask which.
+   Ask the user directly to clarify what you cannot infer. None: `create_edit_project`, then `get_edit_project` for its `webUrl`, and ask
+   the founder to open it and press **Add your recording**. No tool adds a recording, here or in
+   Workbench, and you never ask for a file's path.
+2. **Read the method.** `get_operation("edit-recording")` without a channel: the description and the
+   procedures in order. Each procedure's own text is `get_procedure(code)`, without a channel too,
+   read when the run reaches it.
+3. **Open the run.** `start_run(agentId, editProjectId, operationCode: "edit-recording")`, with no
+   `channelId`. A paused run of this project is continued instead: `list_runs(editProjectId, status:
+   "Paused")`, then the same call with `resumedFromRunId`. Every write from here carries its `runId`.
+   The founder's page names each of your changes with the agent and the run, and one Undo there takes
+   back everything the run did.
+4. **Do the procedures in order**, each by its own text, with the calls below, and
+   `checkpoint_run(runId, procedureCode, note)` after each. When the founder asked for one single
+   thing, such as "cut the first sentence", do that thing: a run without `operationCode` is enough.
+5. **End the run** with a headline and a summary, as `benevox-agent` says: "Sample: 6 cuts, 83 s to
+   66 s, exported". There are no links to type: nothing of a project is searched or linked.
+
+## Reading
+
+`get_edit_project` answers the recordings with how far their words are written down
+(`areWordsComplete`), the parts in the order they play, the last 20 changes with who made them, the
+suggested cuts counted by kind with the time they save, and `webUrl`.
+
+`read_edit_words` answers sentences in the order they were said, and with them the suggested cuts:
+`Silence` (a pause), `FillerWord` (an um), `RepeatedTake` (said twice).
+
+- A sentence carries `text`, and `keptText` with what is still in the video: null when all of it is,
+  empty when it is cut whole.
+- To read on, send `next` back as `recordingId` and `fromMs`. Read to the end before you judge the
+  whole.
+- `withWords` adds every word with its id. Ask for it only around a cut inside a sentence: send
+  `recordingId` and `fromMs` of that sentence and a small `pageSize`.
+- Times are milliseconds of the recording, never of the video. A part's `atMs` is where it plays in
+  the video. When a part was moved, the video's order is the one of its parts, not that of the
+  sentences.
+
+## Changing
+
+| To | Call | Takes |
+| --- | --- | --- |
+| Cut what is suggested | `accept_suggested_cuts` | `kinds`, or `cutIds` for single ones; `pausesLongerThanMs` 700, 1300 or 2500. One marked `isMaybe` is cut only by its id |
+| Cut sentences or words | `cut_words` | `ranges`, each `fromWordId` and `toWordId` — a sentence whole is its `firstWordId` and `lastWordId`. Several in one call are one change |
+| Cut a whole part, or a stretch without words | `cut_words` | a range by `recordingId`, `startMs` and `endMs` |
+| Bring something back | `bring_back_words` | the same ranges |
+| Split, shorten or lengthen, reorder | `split_edit_piece`, `trim_edit_piece`, `move_edit_piece` | the part's id from `get_edit_project`. Read the project again after every cut or split: they make new parts |
+| Rename | `rename_edit_project` | `expectedVersion` from the last read |
+| Connect to a planned video | `connect_edit_project` | a video from `list_planned_videos`. Only when the founder asks for it |
+
+Changes of the video take no version. The founder may cut at the same time: both stand, and an open
+page shows yours within two seconds. Each answer carries the video's new length and what the change
+is called; report those, never what you meant to do.
+
+There is no undo among the tools. A cut that was wrong is brought back with `bring_back_words`; the
+founder has Undo, which takes your whole run back at once.
+
+## Writing down and exporting, in Workbench
+
+- `transcribe_recording(projectId, recordingId)` starts or goes on writing the words down and answers
+  how far it is. Call it again to look; an hour of recording takes minutes.
+- `export_video(projectId, fileName?, size?)` makes the file in the folder that was used last, and
+  answers its `exportId`. A name that is taken gets a number. Only on the founder's word.
+- `follow_export(exportId)` waits for news and answers the share, the time left, or the finished
+  file's name and folder. Call it until it is done, has failed or was cancelled.
+
+They take ids and nothing else. A path, a folder or a file the founder never added is refused with
+"Only the founder adds recordings. Ask them to open the project and press Add your recording."
+
+## Reading a refusal
+
+- **"Editing videos needs an active plan or trial, and this organisation has none."** Every tool of
+  the editor, its method and this skill are refused alike, reading included. Tell the founder, give
+  them the address of the plans that the refusal names, and stop. Projects still open and play for
+  them. What you did before stays.
+- `INVALID_ARGUMENT` naming a word, a part or a suggested cut — it isn't in the project. Words that
+  were written down again have new ids, and a cut or a split makes new parts: read again.
+- `CONFLICT` "All of this is cut already.", "None of these suggested cuts is left to make." — it is
+  done, perhaps by the founder. Go on.
+- `CONFLICT` "This project is deleted. Bring it back first." — bringing it back is the founder's, on
+  Projects.
+- `CONFLICT` naming `runId` — the run ended or was paused: start a new one before any other write.
