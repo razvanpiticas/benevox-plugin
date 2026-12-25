@@ -30,6 +30,9 @@ Run the checks in order. The first two are cheap and settle most cases.
 | `studio_health` refuses, naming an address | Studio holds nothing at that path | A server-side routing fault. Report the address it named |
 | `ads_health`, `growth_health`, `publishing_health` or `seo_health` refuses, naming an address | That service holds nothing at that path | A server-side routing fault. Report the address it named |
 | `server_info` answers but names a different deployment | The harness is pointed at another host | Check the URL in this harness's MCP config |
+| Every tool of the video editor answers "Editing videos needs an active plan or trial", other tools work | The organisation has no active plan or trial. Reading its projects needs one too | The refusal names the address of the plans. Projects still open and play for the founder |
+| `set_picture`, `set_music` or `set_short_sound` refuses the file | It is a path, or a file that is in no project of the organisation yet | Send what `list_video_files` of Workbench answered, or ask the founder to add the file under Design or Sound |
+| `list_video_files` or `look_at_moments` isn't there | They are Workbench's own tools: only for an agent in its console, with the Benevox tab in front, and since the Workbench that has Design and Sound | Open Workbench, or update it |
 | Tools are missing entirely from the session | The MCP server is configured but not loaded | Reload the harness. Most do not pick up a new server mid-session |
 | A tool a skill names is not in `server_info`'s list | The plugin is older or newer than the server | Run the `benevox-update` skill |
 

@@ -52,7 +52,7 @@ reached from inside `benevox-agent`.
   "is there already a value proposition like this" — `benevox-agent` hands to `benevox-search`
   inside the booted session. Do not answer it here from `get_niche` or the brief: which instrument
   answers is that skill's rule, and its answer names the one it used.
-- **A recording to cut, a project of the video editor** — `benevox-agent` hands to `benevox-editor`,
+- **A recording to cut or to make look finished, a project of the video editor** — `benevox-agent` hands to `benevox-editor`,
   without a channel and without a boot. Don't ask for a channel first.
 - **Work that writes** — Pick a niche, the linker, the distiller, a write on the niche, a watch
   channel or a video's strategy — `benevox-agent` invokes the skill that does the work; the run
@@ -106,20 +106,21 @@ Every call is also tenant-scoped from the caller's token. A caller who belongs t
 
 ## The tools
 
-A hundred and thirteen tools. Ninety-seven over Studio — runs, with checkpointing a procedure and going back to one,
+A hundred and twenty-six tools. A hundred and ten over Studio — runs, with checkpointing a procedure and going back to one,
 the agent and its boot brief, the method (the operation, its procedures, the part descriptions),
 insights, the inbox, routines, search by meaning, by connection and by query, the change history,
 links, channels, the niche with its potential niches, shortlist, TAMs and pick, its promise
 statements and promise groups, segments and value propositions, the channel's watch channels with
 their profiles, offers, roles and links, a video's strategy, `search_youtube_videos`, and the video
-editor's projects with their words, cuts and parts — plus ten over the published articles,
+editor's projects with their words, cuts and parts and everything seen and heard with them — plus ten over the published articles,
 `server_info` and five `*_health` checks. The full table with permissions and which tools take a
 version or a run is in [reference/tools.md](reference/tools.md). **How to read and write a
 channel's niche and watch channels — which part, which fields, which version — is the
 `benevox-studio` skill; load it for any read or write on a niche, a watch channel, a video's
 strategy or the library.** Pick a niche, its five procedures and going back to one are the
-`benevox-niche` skill. Cutting a recording is the `benevox-editor` skill; its thirteen tools need an
-active plan or trial, reading included. Being Producer is the `benevox-agent` skill.
+`benevox-niche` skill. Cutting a recording and making it look and sound finished is the
+`benevox-editor` skill; its twenty-six tools need an active plan or trial, reading included. Being
+Producer is the `benevox-agent` skill.
 
 The server's own words — run, checkpoint, draft, founder's skills and likes, potential niche,
 shortlist, pick, promise statement, promise group, outlier, proven, TAM, watch channel, beachhead,

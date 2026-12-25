@@ -1,8 +1,8 @@
 ---
 name: "benevox-editor"
-description: "Cut a recording into a video in the Benevox video editor — find or make the project, read what is said in it sentence by sentence, cut the pauses, the ums, what was said twice and whatever the founder asks to have gone, bring words back, split, trim and move parts, connect the project to a planned YouTube video, and export the finished file through Workbench. Use when the founder picks \"Cut a recording\" from the Benevox menu, says \"cut the pauses\", \"take out the ums\", \"remove what I said twice\", \"shorten my recording\", \"edit my video\" or \"export it\", or names a project of the video editor. Works without a channel and without a planned video; needs an active plan or trial. A founder's request reaches it through benevox-agent, which names the agent the run is recorded under."
+description: "Cut a recording into a video in the Benevox video editor — find or make the project, read what is said in it, cut the pauses, the ums, what was said twice and whatever the founder asks to have gone, bring words back, then make it look and sound finished: layouts for the camera, titles, zooms, pictures and clips, crossfades, colours, shape, a clean voice, music and short sounds, connect it to a planned YouTube video, look at the finished picture and export the file through Workbench. Use when the founder picks \"Cut a recording\" from the Benevox menu, says \"cut the pauses\", \"take out the ums\", \"edit my video\", \"put my camera in the corner\", \"zoom in\", \"add my name\", \"put music under it\" or \"export it\", or names a project of the video editor. Works without a channel and without a planned video; needs an active plan or trial. A founder's request reaches it through benevox-agent, which names the agent the run is recorded under."
 argument-hint: "<project name> <what to cut or do>"
-allowed-tools: "mcp__plugin_benevox_benevox__list_edit_projects, mcp__plugin_benevox_benevox__get_edit_project, mcp__plugin_benevox_benevox__read_edit_words, mcp__plugin_benevox_benevox__list_planned_videos, mcp__plugin_benevox_benevox__create_edit_project, mcp__plugin_benevox_benevox__rename_edit_project, mcp__plugin_benevox_benevox__connect_edit_project, mcp__plugin_benevox_benevox__cut_words, mcp__plugin_benevox_benevox__bring_back_words, mcp__plugin_benevox_benevox__accept_suggested_cuts, mcp__plugin_benevox_benevox__split_edit_piece, mcp__plugin_benevox_benevox__trim_edit_piece, mcp__plugin_benevox_benevox__move_edit_piece, mcp__plugin_benevox_benevox__get_operation, mcp__plugin_benevox_benevox__get_procedure, mcp__plugin_benevox_benevox__list_agents, mcp__plugin_benevox_benevox__start_run, mcp__plugin_benevox_benevox__checkpoint_run, mcp__plugin_benevox_benevox__reopen_procedure, mcp__plugin_benevox_benevox__observe_run, mcp__plugin_benevox_benevox__pause_run, mcp__plugin_benevox_benevox__end_run, mcp__plugin_benevox_benevox__get_run, mcp__plugin_benevox_benevox__list_runs"
+allowed-tools: "mcp__plugin_benevox_benevox__list_edit_projects, mcp__plugin_benevox_benevox__get_edit_project, mcp__plugin_benevox_benevox__read_edit_words, mcp__plugin_benevox_benevox__list_planned_videos, mcp__plugin_benevox_benevox__create_edit_project, mcp__plugin_benevox_benevox__rename_edit_project, mcp__plugin_benevox_benevox__connect_edit_project, mcp__plugin_benevox_benevox__cut_words, mcp__plugin_benevox_benevox__bring_back_words, mcp__plugin_benevox_benevox__accept_suggested_cuts, mcp__plugin_benevox_benevox__split_edit_piece, mcp__plugin_benevox_benevox__trim_edit_piece, mcp__plugin_benevox_benevox__move_edit_piece, mcp__plugin_benevox_benevox__set_layout, mcp__plugin_benevox_benevox__set_title, mcp__plugin_benevox_benevox__set_zoom, mcp__plugin_benevox_benevox__set_picture, mcp__plugin_benevox_benevox__set_crossfade, mcp__plugin_benevox_benevox__fix_colour, mcp__plugin_benevox_benevox__set_shape, mcp__plugin_benevox_benevox__remove_edit_elements, mcp__plugin_benevox_benevox__clean_voice, mcp__plugin_benevox_benevox__set_music, mcp__plugin_benevox_benevox__split_music, mcp__plugin_benevox_benevox__set_short_sound, mcp__plugin_benevox_benevox__set_volume, mcp__plugin_benevox_benevox__get_operation, mcp__plugin_benevox_benevox__get_procedure, mcp__plugin_benevox_benevox__list_agents, mcp__plugin_benevox_benevox__start_run, mcp__plugin_benevox_benevox__checkpoint_run, mcp__plugin_benevox_benevox__reopen_procedure, mcp__plugin_benevox_benevox__observe_run, mcp__plugin_benevox_benevox__pause_run, mcp__plugin_benevox_benevox__end_run, mcp__plugin_benevox_benevox__get_run, mcp__plugin_benevox_benevox__list_runs"
 ---
 
 # Benevox editor
@@ -12,7 +12,7 @@ belongs to the organisation and to no channel. The recording lies on the founder
 never changed: a cut only says which stretch of it the video leaves out, so everything cut can come
 back.
 
-What to cut, how much and when stands in the operation `edit-recording`, which the server holds.
+What to cut and what to add, how much and when stands in the operation `edit-recording`, which the server holds.
 This skill carries none of it. It carries the order of the calls, the run, and what each call takes.
 
 **No agent booted and no run handed to you? Get them before the first call.** A Benevox skill
@@ -35,12 +35,13 @@ and step 3's `start_run` carries that `agentId` with the project.
 
 | Work | Where |
 | --- | --- |
-| Projects, words, cuts, parts, planned videos, the run, the method | Benevox's server, the tools of this skill |
-| Writing down a recording's words, making the file | Workbench's own server: `transcribe_recording`, `export_video`, `follow_export` |
+| Projects, words, cuts, parts, everything added, planned videos, the run, the method | Benevox's server, the tools of this skill |
+| Writing down a recording's words, which files there are, looking at the picture, making the file | Workbench's own server: `transcribe_recording`, `list_video_files`, `look_at_moments`, `export_video`, `follow_export` |
 
 Workbench's tools are there only for an agent in Workbench's console, with the Benevox tab in front.
-Without them you can still read and cut whatever is written down already; say that writing down and
-exporting are done in Workbench, and give the project's `webUrl`.
+Without them you can still read and cut whatever is written down already, and add what needs no new
+file; say that writing down, looking and exporting are done in Workbench, and give the project's
+`webUrl`.
 
 ## The loop
 
@@ -59,15 +60,17 @@ exporting are done in Workbench, and give the project's `webUrl`.
    back everything the run did.
 4. **Do the procedures in order**, each by its own text, with the calls below, and
    `checkpoint_run(runId, procedureCode, note)` after each. When the founder asked for one single
-   thing, such as "cut the first sentence", do that thing: a run without `operationCode` is enough.
+   thing, such as "cut the first sentence" or "add my name", do that thing: a run without `operationCode` is enough.
 5. **End the run** with a headline and a summary, as `benevox-agent` says: "Sample: 6 cuts, 83 s to
    66 s, exported". There are no links to type: nothing of a project is searched or linked.
 
 ## Reading
 
 `get_edit_project` answers the recordings with how far their words are written down
-(`areWordsComplete`), the parts in the order they play, the last 20 changes with who made them, the
-suggested cuts counted by kind with the time they save, and `webUrl`.
+(`areWordsComplete`) and with their `camera`, the parts in the order they play, `elements` with
+everything that was added and when each is seen or heard in the video, `crossfades`, `shape`, `sound`,
+`files`, the last 20 changes with who made them, the suggested cuts counted by kind with the time they
+save, and `webUrl`.
 
 `read_edit_words` answers sentences in the order they were said, and with them the suggested cuts:
 `Silence` (a pause), `FillerWord` (an um), `RepeatedTake` (said twice).
@@ -78,8 +81,8 @@ suggested cuts counted by kind with the time they save, and `webUrl`.
   whole.
 - `withWords` adds every word with its id. Ask for it only around a cut inside a sentence: send
   `recordingId` and `fromMs` of that sentence and a small `pageSize`.
-- Times are milliseconds of the recording, never of the video. A part's `atMs` is where it plays in
-  the video. When a part was moved, the video's order is the one of its parts, not that of the
+- Times are milliseconds of the recording. Only `atMs`, `seenAt` and `momentsMs` are of the video
+  itself: a part's `atMs` is where it plays there. When a part was moved, the video's order is the one of its parts, not that of the
   sentences.
 
 ## Changing
@@ -98,20 +101,57 @@ Changes of the video take no version. The founder may cut at the same time: both
 page shows yours within two seconds. Each answer carries the video's new length and what the change
 is called; report those, never what you meant to do.
 
-There is no undo among the tools. A cut that was wrong is brought back with `bring_back_words`; the
-founder has Undo, which takes your whole run back at once.
+## Adding
 
-## Writing down and exporting, in Workbench
+Each of these adds something new, or changes what is there when `elementId` names it: then only what
+you send changes. An answer carries `elementIds`; keep them for the next change.
+
+| To | Call | Takes |
+| --- | --- | --- |
+| Share the picture between screen and camera | `set_layout` | `layout`; `on`, or `isForWholeVideo`; `corner`, `cameraSize`, `cameraShape`, `closenessPercent`. Only for a recording with a `camera` |
+| Put words on the video | `set_title` | `titleKind`, `text`, `secondLine`, `on`. Leave `place` and `letterHeight` out: each kind stands well by itself |
+| Move in on a detail | `set_zoom` | `on`, `middleX` and `middleY` as shares of the picture, `percent` to 300 |
+| Show a picture or a clip | `set_picture` | `file`, `on`, `place`, `volumePercent` for a clip |
+| Soften a jump, the start or the end | `set_crossfade` | `where`; for `Join` an `atMs` of the video near the jump; `lengthMs`; `isOff` |
+| Put colours right | `fix_colour` | nothing more for one recording; `of: "Camera"` for its camera |
+| Make it wide, tall or square | `set_shape` | `shape`, or `isShownWhole` for recordings of another shape |
+| Clean the voice | `clean_voice` | `strength`; the page makes the sound, and an export waits for it |
+| Put music under it | `set_music` | `file`; the first plays under the whole video. `on`, `volumePercent`, `isQuieterUnderSpeech`, soft start and end |
+| Cut music in two | `split_music` | `elementId`, an `atMs` of the video |
+| Play a short sound | `set_short_sound` | `file`, `at` with a word |
+| Make something louder, quieter or silent | `set_volume` | one of `voicePercent`, `pieceId` with `volumePercent`, `isMusicSilent`, `areShortSoundsSilent` |
+| Take something away | `remove_edit_elements` | ids from `elements` |
+
+- `on` says what a thing stands on: `fromWordId` and `toWordId`, so it stays with its words, or
+  `recordingId` with `startMs`. Without `endMs` it stays as long as its kind does. A thing whose words
+  are cut is not seen, and comes back with them.
+- `file` is what `list_video_files` answered. The founder adds files, in Benevox under Design or
+  Sound; you never name a path.
+
+There is no undo among the tools. A cut that was wrong is brought back with `bring_back_words`, and
+a thing that was wrong is changed or taken away with `remove_edit_elements`; the founder has Undo,
+which takes your whole run back at once.
+
+## Writing down, looking and exporting, in Workbench
 
 - `transcribe_recording(projectId, recordingId)` starts or goes on writing the words down and answers
   how far it is. Call it again to look; an hour of recording takes minutes.
+- `list_video_files(projectId)` answers the pictures, clips, music and short sounds that the founder
+  used in Benevox on this computer, the last used first: `name`, `kind`, `lengthMs`, and `file`, which
+  `set_picture`, `set_music` and `set_short_sound` take. When what the founder means isn't there, ask
+  them to add it.
+- `look_at_moments(projectId, momentsMs)` answers the finished picture at 1 to 10 moments of the
+  video, as an export would show it. Before a zoom, to see where the detail is; after a title or a
+  picture, to see what it covers. `seenAt` says when a thing is there: a title has come in half a
+  second after it begins.
 - `export_video(projectId, fileName?, size?)` makes the file in the folder that was used last, and
   answers its `exportId`. A name that is taken gets a number. Only on the founder's word.
 - `follow_export(exportId)` waits for news and answers the share, the time left, or the finished
   file's name and folder. Call it until it is done, has failed or was cancelled.
 
 They take ids and nothing else. A path, a folder or a file the founder never added is refused with
-"Only the founder adds recordings. Ask them to open the project and press Add your recording."
+"Only the founder adds files. Ask them to add it in Benevox: a recording under Project, a picture or a
+clip under Design, music under Sound."
 
 ## Reading a refusal
 
@@ -121,8 +161,12 @@ They take ids and nothing else. A path, a folder or a file the founder never add
   them. What you did before stays.
 - `INVALID_ARGUMENT` naming a word, a part or a suggested cut — it isn't in the project. Words that
   were written down again have new ids, and a cut or a split makes new parts: read again.
-- `CONFLICT` "All of this is cut already.", "None of these suggested cuts is left to make." — it is
-  done, perhaps by the founder. Go on.
+- `INVALID_ARGUMENT` "Nobody added this file in Benevox yet." — the file is on this computer and in no
+  project. Ask the founder to add it under Design or Sound.
+- `INVALID_ARGUMENT` that a recording has no camera file — there are no layouts without one, and only
+  the founder adds it.
+- `CONFLICT` "All of this is cut already.", "None of these suggested cuts is left to make.", "… is like
+  this already." — it is done, perhaps by the founder. Go on.
 - `CONFLICT` "This project is deleted. Bring it back first." — bringing it back is the founder's, on
   Projects.
 - `CONFLICT` naming `runId` — the run ended or was paused: start a new one before any other write.

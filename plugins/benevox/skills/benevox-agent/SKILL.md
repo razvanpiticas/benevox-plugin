@@ -74,7 +74,7 @@ Studio says before being asked what to do with it.
 | Asked | Skill | How |
 | --- | --- | --- |
 | "Pick a niche", "continue the niche", "go back to the shortlist", the niche operation | `benevox-niche` | Hand it your `agentId` and the channel; it opens the operation run itself — open no run of your own for it first |
-| "Cut my recording", "take out the ums", "export it", a project of the video editor | `benevox-editor` | It needs no channel: don't ask for one and don't `boot_agent`. Find Producer with `list_agents`, read it with `get_agent`, and hand over its `agentId`; the skill opens the run on the project itself |
+| "Cut my recording", "take out the ums", "put my camera in the corner", "add music", "export it", a project of the video editor | `benevox-editor` | It needs no channel: don't ask for one and don't `boot_agent`. Find Producer with `list_agents`, read it with `get_agent`, and hand over its `agentId`; the skill opens the run on the project itself |
 | A write or read on the niche, a watch channel, the brand, a video's strategy, the library | `benevox-studio` | Inside your run |
 | A question about what was decided or is known | `benevox-search` | Inside your run; it writes nothing |
 | "Type the links" | `benevox-linker` | Inside your run |

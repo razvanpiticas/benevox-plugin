@@ -147,17 +147,26 @@ with the reason and the address of the plans. How to use them is the `benevox-ed
 | Tool | Changes state | Takes |
 | --- | --- | --- |
 | `list_edit_projects` | No | a part of the name, a page. The organisation's projects, the latest change first |
-| `get_edit_project` | No | the project: its recordings and how far their words are written down, its parts, its last 20 changes with author and run, the suggested cuts counted by kind, its connection, its page |
+| `get_edit_project` | No | the project: its recordings and how far their words are written down, its parts, everything added to it with when it is seen, its crossfades, shape, sound and files, its last 20 changes with author and run, the suggested cuts counted by kind, its connection, its page |
 | `read_edit_words` | No | the project, where to begin, `withWords` for single words. Sentences with what of them is kept, and the suggested cuts among them, with ids |
 | `list_planned_videos` | No | a part of the title. The planned YouTube videos, and the project each has |
-| `create_edit_project` | **Yes** | a name, a planned video. Empty: only the founder adds a recording |
+| `create_edit_project` | **Yes** | a name, a planned video. Empty: only the founder adds files |
 | `rename_edit_project` | **Yes** | a name, `expectedVersion` |
 | `connect_edit_project` | **Yes** | a planned video without a project |
 | `cut_words`, `bring_back_words` | **Yes** | stretches, each by its first and last word or by a recording's times; one call is one change. No version |
 | `accept_suggested_cuts` | **Yes** | kinds, or single cuts by id; how long a pause is too long. One change. No version |
 | `split_edit_piece`, `trim_edit_piece`, `move_edit_piece` | **Yes** | a part and a moment of its recording, its edges, or the part it plays before. No version |
+| `set_layout` | **Yes** | a layout, the words it stands on or the whole video, corner, size, shape and closeness of the camera. Only with a camera file. No version |
+| `set_title`, `set_zoom` | **Yes** | what it stands on, and its words, kind, place and size, or the place it moves in on and how close (to 300%). `elementId` changes one that is there. No version |
+| `set_picture`, `set_music`, `set_short_sound` | **Yes** | a file the founder added, by what Workbench's `list_video_files` answered; what it stands on; how loud. `elementId` changes one. A path is refused. No version |
+| `set_crossfade` | **Yes** | the start, the end, or the jump nearest to a moment of the video; its length, or off. No version |
+| `fix_colour`, `set_shape` | **Yes** | a recording or its camera, put right or moved by hand; wide, tall or square. No version |
+| `clean_voice`, `set_volume` | **Yes** | how strongly; how loud the voice or a part is, or whether music or short sounds are silent. No version |
+| `split_music` | **Yes** | a piece of music and a moment of the video. No version |
+| `remove_edit_elements` | **Yes** | 1 to 50 things that were added; one change. No version |
 
-Writing down a recording's words and making the file are Workbench's own tools, not this server's.
+Writing down a recording's words, naming the founder's files, showing the finished picture and making
+the file are Workbench's own tools, not this server's.
 
 ## Watch channels
 
