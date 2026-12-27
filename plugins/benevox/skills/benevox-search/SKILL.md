@@ -101,8 +101,8 @@ query did not run. Never walk on row by row until the question feels covered.
 connection with a timeout and a row cap, the query echoed with the answer. The graph holds runs,
 niches, segments, value propositions, their passages and the accepted links — nothing else. Take
 the shape from [reference/shapes.md](reference/shapes.md) and fill its placeholders; it also says
-what the graph cannot answer. It is sent as a write request, so a read-only organisation is refused
-it: answer by meaning and by connection instead and say so.
+what the graph cannot answer. It needs the permission to write in Studio, though it only reads. A
+read-only organisation may still run it.
 
 ## The answer
 
@@ -130,7 +130,9 @@ answer is empty, and say which instrument said so.
 - `CONFLICT` naming a subquery, a `WITH` or a `UNION`, a table outside the graph, a function the
   query may not call, or too many combinations of the graph's tables — rewrite what it names, as
   [reference/shapes.md](reference/shapes.md) says, and send once more.
-- `FORBIDDEN` on `run_analytical_query` only — the organisation is read-only; use the other two.
+- `SERVER_MISCONFIGURED` on `run_analytical_query` only, "Studio would not accept this server's
+  credentials" — the founder's role cannot write in Studio, which the query needs. Answer by meaning
+  and by connection instead and say so.
 - `INVALID_ARGUMENT` on `get_neighbours` naming the table — it is not one of `runs`, `niches`,
   `customer_segments`, `value_propositions`.
 - `NOT_FOUND` on `get_neighbours` — no row of that table carries that id; read it again from a list.

@@ -146,6 +146,9 @@ which takes your whole run back at once.
   answers its `exportId`. A name that is taken gets a number. Only on the founder's word.
 - `follow_export(exportId)` waits for news and answers the share, the time left, or the finished
   file's name and folder. Call it until it is done, has failed or was cancelled.
+- Both answer what the export cost, null until the file is there: `tookSeconds`, how long it took, and
+  `secondsMadeAgain`, how many seconds of the video were made anew. The rest was kept from before or is
+  the recording's own picture, so a small correction is quick. Tell the founder both with the file.
 
 They take ids and nothing else. A path, a folder or a file the founder never added is refused with
 "Only the founder adds files. Ask them to add it in Benevox: a recording under Project, a picture or a
