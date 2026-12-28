@@ -33,7 +33,7 @@ the whole watch channel; `add_watch_channel` and `profile_watch_channel` take no
 
 | Tool | Changes state | Takes |
 | --- | --- | --- |
-| `start_run` | **Yes** | `agentId`, `channelId` or, for a project of the video editor, `editProjectId`, `operationCode` for an operation run, `resumedFromRunId` to continue a paused run. For a routine, its `routineId` and `startedAs`: `Session` when the founder asked for it in this session, on or off and on whichever computer it runs, `Schedule` when an entry on a computer started it, with that `computerId` and `computerName`. The run answers how it started, and one that may not start is refused with a finished sentence |
+| `start_run` | **Yes** | `agentId`, `channelId` or, for a project of the video editor, `editProjectId` with `program` and no agent, `operationCode` for an operation run, `isSingleThing` in its place on a project when only a title or the like was asked for, `resumedFromRunId` to continue a paused run, on a project also one that was stopped. For a routine, its `routineId` and `startedAs`: `Session` when the founder asked for it in this session, on or off and on whichever computer it runs, `Schedule` when an entry on a computer started it, with that `computerId` and `computerName`. The run answers how it started, and one that may not start is refused with a finished sentence |
 | `checkpoint_run` | **Yes** | `runId`, the `procedureCode` the run just finished, a note. Refused while the subject lacks what the procedure must leave on it, with the sentence saying what is missing — "Shortlist exactly three potential niches before checkpointing Potential niches shortlist (2 shortlisted).", "Every shortlisted niche needs 3 promise statements with 10 keywords each (8 of 9 complete)." |
 | `reopen_procedure` | **Yes** | `runId` (required: the operation run going back), the `procedureCode` to go back to. That procedure and every finished one after it are unfinished again; the subject keeps everything written on it; checkpoint each again as it is finished again. Refused for a procedure the run has not completed: "<procedure name> is not checkpointed." |
 | `observe_run` | **Yes** | `runId`, a note |
@@ -55,15 +55,15 @@ the whole watch channel; `add_watch_channel` and `profile_watch_channel` take no
 
 | Tool | Changes state | Takes |
 | --- | --- | --- |
-| `list_operations`, `get_operation` | No | `channelId`; left out for `edit-recording`, the video editor's, which needs an active plan or trial and is not listed. The operation as this channel has it: description, validated-when and if-not, thresholds, the procedures in order — each by code, name, source and version, never its text — and a resumable run |
-| `get_procedure` | No | the procedure's code, `channelId`; left out for a procedure of the video editor. Its instructions, the only read that carries them |
+| `list_operations`, `get_operation` | No | `channelId`; left out for `edit-recording` and `first-cut`, the video editor's, which need an active plan or trial and are not listed. The operation as this channel has it: description, validated-when and if-not, thresholds, the procedures in order — each by code, name, source and version, never its text — and a resumable run |
+| `get_procedure` | No | the procedure's code, `channelId`; for a procedure of the video editor `editProjectId` in its place, which answers the text that counts for that project. Its instructions, the only read that carries them |
 | `list_part_descriptions`, `get_part_description` | No | the part's code. What a niche part is for, as the organisation has it |
 
 ## Insights
 
 | Tool | Changes state | Takes |
 | --- | --- | --- |
-| `record_procedure_insight` | **Yes** | the procedure, `channelId`, title, body, `proposedText` for a whole new text |
+| `record_procedure_insight` | **Yes** | the procedure, `channelId`, title, body, `proposedText` for a whole new text; for a procedure of the video editor `editProjectId` in place of the channel, and no `proposedText` |
 | `record_operation_insight` | **Yes** | the operation, `channelId`, title, body, pitfall, the niche it applies to — never a text |
 | `record_part_description_insight` | **Yes** | the part, title, body, `proposedText` for a whole new description |
 | `supersede_insight`, `contradict_insight` | **Yes** | the insight, and for supersede the newer one |
@@ -142,19 +142,28 @@ Making a draft current is the founder's, on the channel screen. No tool does it.
 ## The video editor
 
 Every one of these needs an active plan or trial, **reading included**. Without one each is refused
-with the reason and the address of the plans. How to use them is the `benevox-editor` skill.
+with the reason and the address of the plans. Every change of a project is made inside a run on that
+project, so each of these but `create_edit_project` needs its `runId`. How to use them is the
+`benevox-editor` skill.
 
 | Tool | Changes state | Takes |
 | --- | --- | --- |
 | `list_edit_projects` | No | a part of the name, a page. The organisation's projects, the latest change first |
-| `get_edit_project` | No | the project: its recordings and how far their words are written down, its parts, everything added to it with when it is seen, its crossfades, shape, sound and files, its last 20 changes with author and run, the suggested cuts counted by kind, its connection, its page |
-| `read_edit_words` | No | the project, where to begin, `withWords` for single words. Sentences with what of them is kept, and the suggested cuts among them, with ids |
+| `get_edit_project` | No | the project: its recordings and how far their words are written down, its first 100 parts, everything added to it with when it is seen, its crossfades, shape, sound and files, its last 20 changes with author and run, the suggested cuts counted by kind, what an agent did there last and whether that can go on, its connection, its page |
+| `read_edit_words` | No | the project, where to begin, `asLines` for a line with a short name for each sentence, `order` for all that was said or for what plays now, `withWords` for single words. With what of it is kept and the suggested cuts among it |
+| `read_edit_work` | No | the project, where to begin. What agents did there, change by change, what the founder kept and took back, and the words they brought back |
+| `read_edit_script` | No | the project, where to begin. What the founder wanted to say, part by part: the script of the planned video it is connected to, with outline, call to action, title, intro, format and each part's purpose and sources, or the text they pasted |
+| `read_edit_comments` | No | the project, whether the done ones come too, where to begin. What the founder and colleagues pinned on the picture: the words, the moment and the place, the thing it is on, and what was said under it |
 | `list_planned_videos` | No | a part of the title. The planned YouTube videos, and the project each has |
 | `create_edit_project` | **Yes** | a name, a planned video. Empty: only the founder adds files |
 | `rename_edit_project` | **Yes** | a name, `expectedVersion` |
 | `connect_edit_project` | **Yes** | a planned video without a project |
-| `cut_words`, `bring_back_words` | **Yes** | stretches, each by its first and last word or by a recording's times; one call is one change. No version |
-| `accept_suggested_cuts` | **Yes** | kinds, or single cuts by id; how long a pause is too long. One change. No version |
+| `make_edits` | **Yes** | 1 to 200 edits of any kind below, but colours, shape and sound, made in order and saved together; what they are, for the founder. One that can't be made says why, and the others stand. `commentId` when they are made for a comment. No version |
+| `report_edit_work` | **Yes** | what you do now, for the founder to read while you work; what they should know, with the moment; what became of the parts of the script; your own `runId` |
+| `take_edit_comments` | **Yes** | 1 to 200 open comments that your run goes through, by id; your own `runId` |
+| `answer_edit_comment` | **Yes** | a comment your run has taken: what you did, which marks it done, or a question, which leaves it open; your own `runId` |
+| `cut_words`, `bring_back_words` | **Yes** | stretches, each by its first and last word or by a recording's times; each is a change of its own. No version |
+| `accept_suggested_cuts` | **Yes** | kinds, or single cuts by id; cuts to leave out; how long a pause is too long. Each cut is a change of its own. No version |
 | `split_edit_piece`, `trim_edit_piece`, `move_edit_piece` | **Yes** | a part and a moment of its recording, its edges, or the part it plays before. No version |
 | `set_layout` | **Yes** | a layout, the words it stands on or the whole video, corner, size, shape and closeness of the camera. Only with a camera file. No version |
 | `set_title`, `set_zoom` | **Yes** | what it stands on, and its words, kind, place and size, or the place it moves in on and how close (to 300%). `elementId` changes one that is there. No version |

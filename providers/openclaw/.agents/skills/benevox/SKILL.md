@@ -106,7 +106,7 @@ Every call is also tenant-scoped from the caller's token. A caller who belongs t
 
 ## The tools
 
-A hundred and twenty-six tools. A hundred and ten over Studio — runs, with checkpointing a procedure and going back to one,
+A hundred and thirty-three tools. A hundred and seventeen over Studio — runs, with checkpointing a procedure and going back to one,
 the agent and its boot brief, the method (the operation, its procedures, the part descriptions),
 insights, the inbox, routines, search by meaning, by connection and by query, the change history,
 links, channels, the niche with its potential niches, shortlist, TAMs and pick, its promise
@@ -119,7 +119,7 @@ channel's niche and watch channels — which part, which fields, which version �
 `benevox-studio` skill; load it for any read or write on a niche, a watch channel, a video's
 strategy or the library.** Pick a niche, its five procedures and going back to one are the
 `benevox-niche` skill. Cutting a recording and making it look and sound finished is the
-`benevox-editor` skill; its twenty-six tools need an active plan or trial, reading included. Being
+`benevox-editor` skill; its thirty-three tools need an active plan or trial, reading included. Being
 Producer is the `benevox-agent` skill.
 
 The server's own words — run, checkpoint, draft, founder's skills and likes, potential niche,
