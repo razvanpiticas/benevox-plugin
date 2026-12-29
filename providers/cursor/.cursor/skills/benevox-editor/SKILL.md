@@ -1,6 +1,6 @@
 ---
 name: "benevox-editor"
-description: "Cut a recording into a video in the Benevox video editor — make a first cut of it by itself, or cut the pauses, the ums, what was said twice and whatever the founder asks to have gone, bring words back or move them, then make it look and sound finished: layouts for the camera, titles, zooms, pictures and clips, crossfades, colours, shape, a clean voice, music and short sounds, connect it to a planned YouTube video, look at the finished picture and export the file through Workbench. Use when the founder says \"make the first cut\", \"cut my video\", \"go on with my video\", \"look at my comments\", \"work through my comments\", \"cut the pauses\", \"take out the ums\", \"put my camera in the corner\", \"zoom in\", \"add my name\", \"put music under it\" or \"export it\", picks \"Cut a recording\" from the Benevox menu, or names a project of the video editor. Works without a channel and without a planned video; needs an active plan or trial."
+description: "Cut a recording into a video in the Benevox video editor — make a first cut of it by itself, or cut the pauses, the ums, what was said twice and whatever the founder asks to have gone, bring words back or move them, then make it look and sound finished: layouts for the camera, titles, zooms, pictures and clips, backgrounds, transitions, colours, shape, a clean voice, music and short sounds, its look and templates, connect it to a planned video, look at the finished picture and export the file through Workbench. Use when the founder says \"make the first cut\", \"cut my video\", \"go on with my video\", \"look at my comments\", \"work through my comments\", \"cut the pauses\", \"take out the ums\", \"put my camera in the corner\", \"zoom in\", \"add my name\", \"make it look like my Monday tutorial\", \"put music under it\" or \"export it\", picks \"Cut a recording\" from the Benevox menu, or names a project of the video editor. Works without a channel and without a planned video; needs an active plan or trial."
 ---
 
 # Benevox editor
@@ -51,17 +51,24 @@ file; say that writing down, looking and exporting are done in Workbench, and gi
    - Cutting by the method: the same with `operationCode: "edit-recording"`.
    - One single thing, such as "cut the first sentence" or "add my name", and the founder's comments:
      the same with `isSingleThing: true` in place of an `operationCode`.
+   - A skill by a name of the founder's, "run my “Event promo” skill": `list_edit_skills` answers its `code`
+     and its steps, and `worksOn` says whether it takes a video. Then the same with that `operationCode`, and
+     its steps in their order. One for a look is the skill `benevox-brand-kit`'s. None has that name: say which
+     names there are.
    - Going on with work that stopped (`lastWork.canGoOn`): `start_run(editProjectId,
      resumedFromRunId: lastWork.runId, program)`. It stays the same run. Read what is done with
      `read_edit_work` before your next edit.
 4. **Read the method and follow it.** For a first cut `get_procedure("make-the-first-cut", editProjectId)`,
-   for the other `get_operation("edit-recording")` and each procedure's own text with
+   for every other `get_operation`, such as `get_operation("edit-recording")`, and each procedure's own text with
    `get_procedure(code, editProjectId)` when the run reaches it. The founder may have put a text of
    their own there, for all of their videos or for one channel's: read it anew for every work, and go by
    what it answers. `checkpoint_run(runId, procedureCode, note)` after each procedure.
    - What the founder wanted to say: `read_edit_script`. All that was said: `read_edit_words(asLines: true)`,
      page by page to the end.
    - Words that aren't written down yet: `transcribe_recording`, again until they are.
+   - Where a text says to ask or to wait for a yes: a question in plain words ends your turn, and an agent that
+     rests counts as one that gave up. So call `pause_run` first, with the question as the `headline`: the
+     project shows it. With the answer go on by `resumedFromRunId`.
 5. **Edit in few calls.** `make_edits` takes up to 200 edits at once, of every kind. Say in `doing` what
    these edits are, as you would say it to the founder: "Taking out the ums". While you read or look for
    longer, say so with `report_edit_work`. The founder reads both in the open project. What is left after
@@ -90,7 +97,7 @@ The founder may stop you at any time, and may work on the video while you do. Wh
 (`areWordsComplete`) and with their `camera`, the first parts in the order they play and how many
 more there are (`piecesLeftOut`), `elements` with what was added and when each is seen or
 heard in the video (when `elementsLeftOut` is above 0, send `fromElement` with how many you have read), `crossfades`, `shape`, `sound`,
-`files`, the last 20 changes with who made them, the suggested cuts counted by kind with the time they
+`files`, what the video wears (`look`), stands on (`background`) and was made up with (`template`), the last 20 changes with who made them, the suggested cuts counted by kind with the time they
 save, `lastWork`, and `webUrl`.
 
 `read_edit_work` answers the works of agents, the last one first, each with how it ended and its
@@ -154,7 +161,7 @@ Without `asLines` it answers sentences in the order they were said, and with the
 | `Cut` | `from` and `to`, sentences or words; `because`: `SaidTwice`, `PauseOrUm` or `Other`; `stays`, the sentence that says it in its place |
 | `BringBack` | `from` and `to`, what was cut |
 | `Move` | `from` and `to`, sentences or words, over as many parts as they lie in; `before`, what they play before, or nothing for the end |
-| `Title`, `Zoom`, `Layout`, `Picture`, `Crossfade`, `Remove` | what `set_title`, `set_zoom`, `set_layout`, `set_picture`, `set_crossfade` and `remove_edit_elements` take |
+| `Title`, `Zoom`, `Layout`, `Picture`, `Crossfade`, `Background`, `Remove` | what `set_title`, `set_zoom`, `set_layout`, `set_picture`, `set_crossfade`, `set_background` and `remove_edit_elements` take |
 
 - Each cut and each thing is a change of its own, which the founder keeps or takes back by itself.
 - `says` is what you did, in one short sentence for that list, said to the founder and about this edit
@@ -214,7 +221,7 @@ you send changes. An answer carries `elementIds`; keep them for the next change.
 | Share the picture between screen and camera | `set_layout` | `layout`; `on`, or `isForWholeVideo`; `corner`, `cameraSize`, `cameraShape`, `closenessPercent`. A recording without a `camera` takes none |
 | Put words on the video | `set_title` | `titleKind`, `text`, `secondLine`, `on`. Leave `place` and `letterHeight` out: each kind stands well by itself |
 | Move in on a detail | `set_zoom` | `on`, `middleX` and `middleY` as shares of the picture, `percent` to 300 |
-| Show a picture or a clip | `set_picture` | `file`, `on`, `place`, `volumePercent` for a clip |
+| Show a picture or a clip | `set_picture` | `file`, `on`, `place`, `volumePercent` for a clip, `inColour` for a shape |
 | Soften a jump, the start or the end | `set_crossfade` | `where`; for `Join` an `atMs` of the video near the jump; `lengthMs`; `isOff` |
 | Put colours right | `fix_colour` | nothing more for one recording; `of: "Camera"` for its camera |
 | Make it wide, tall or square | `set_shape` | `shape`, or `isShownWhole` for recordings of another shape |
@@ -228,12 +235,45 @@ you send changes. An answer carries `elementIds`; keep them for the next change.
 - `on` says what a thing stands on: `fromWordId` and `toWordId`, by their names, so it stays with its words, or
   `recordingId` with `startMs`. Without `endMs` it stays as long as its kind does. A thing whose words
   are cut is not seen, and comes back with them.
-- `file` is what `list_video_files` answered. The founder adds files, in Benevox under Design or
-  Sound; you never name a path.
+- `file` is what `list_video_files` answered, or the `fingerprint` that `get_look` answers of a piece. The
+  founder adds files to a video, in Benevox under Design or Sound; you never name a path.
 
 There is no undo among the tools. A cut that was wrong is brought back with `bring_back_words`, and
 a thing that was wrong is changed or taken away with `remove_edit_elements`. The founder has Undo in
 the project, which takes your whole run back at once.
+
+## Looks in a project
+
+A video wears one look of the organisation, its brand kit, and holds what it took over: a change of the look
+changes no video by itself. `get_edit_project` answers in `look` what this one wears, and in its `standing`
+how that stands: `Changed` waits for the founder's word whether this video takes the new look or keeps the
+old one.
+
+| To | Call | Takes |
+| --- | --- | --- |
+| Make it up like another video: "like my Monday tutorial" | `list_edit_templates`, `use_edit_template` | `templateId`; `without` for the intro, the outro or the music |
+| Give it another look, or its dark or light version | `wear_look` | `lookId` from `list_looks`; `version` |
+| Take the look as it is now, or keep the old one | `wear_look` | no `lookId`; `keepsOldLook` |
+| Put something behind screen and camera | `set_background` | `pieceId`, `example`, `plain` or `isNone`; `on` or `isForWholeVideo` |
+| Put a transition over a jump | `set_crossfade` | `where: "Join"`, `atMs`, and `pieceId` or `example` |
+| Lay the logo or a graphic of the look on it | `set_picture` | as `file` the `fingerprint` of the piece |
+| Play a sound or the music of the look | `set_short_sound`, `set_music` | the same |
+| Show facts of this video in the look's own way | `set_look_piece` | `onlyForProjectId`, `place` `Graphic` or `Background`, `program` |
+| Save it to make others like it | `save_edit_template` | `name`, `goodFor`; `replaces` on the founder's word |
+| Rename a template, or give it to new projects | `set_edit_template` | `templateId`, and what changes |
+
+- `get_look(lookId, part: "Pieces", place)` answers the pieces with their ids, and `place` narrows it to
+  `Background`, `Transition`, `LogoOnLight`, `LogoOnDark` or `Graphic`. Only pieces of the look that the video
+  wears can be put on it.
+- A piece for this video alone: read skill://benevox-brand-kit/reference/programs.md, and with
+  `get_look(part: "Piece", pieceId)` the card or chart of the look (`Form`) that you build it after, and
+  let it say what this video says. An open page of Benevox tries it. A `Graphic` answers its `file` for
+  `set_picture`; a `Background` goes behind with its `pieceId`. To mend one send its `pieceId` with the
+  `program` whole, then put it on the video again.
+- What you add after a template comes in as that says. What you send with it counts for that one thing.
+- Look at what changed with `look_at_moments`. A transition is seen a moment before its jump and after it.
+- To change the look itself or make a new one is the skill `benevox-brand-kit`'s work. Only the founder deletes a
+  look, a template or a piece that they kept: give them the `webUrl`.
 
 ## Writing down, looking and exporting, in Workbench
 
@@ -262,8 +302,9 @@ would take them away from what they look at. What needs no picture and no words 
 After 20 minutes the work is ended and the call is refused.
 
 They take ids and nothing else. A path, a folder or a file the founder never added is refused with
-"Only the founder adds files. Ask them to add it in Benevox: a recording under Project, a picture or a
-clip under Design, music under Sound."
+"Only the founder adds files to a video. Ask them to add it in Benevox: a recording under Project, a picture
+or a clip under Design, music under Sound. A file for a look goes up with Benevox's own tools, never with
+this one."
 
 ## Reading a refusal
 
@@ -277,6 +318,17 @@ clip under Design, music under Sound."
   project. Ask the founder to add it under Design or Sound.
 - `INVALID_ARGUMENT` that a recording has no camera file — there are no layouts without one, and only
   the founder adds it.
+- `INVALID_ARGUMENT` "The look of this video has no background …" — the piece is of another look, or of
+  another kind. Read what this look has, or give the video that look first.
+- `INVALID_ARGUMENT` "“…” isn't ready yet …" — no page has tried its program or read its picture. Try again in a
+  moment; while no page of Benevox is open, tell the founder to open one.
+- `INVALID_ARGUMENT` "“…” was removed from its look …" — the founder doesn't want it. Use what the look has now.
+- `INVALID_ARGUMENT` "“…” is new from an agent, and no video can have it before the founder keeps it." — they
+  keep it on the page Looks and templates, or tell you to.
+- `CONFLICT` "“…” is for wide videos, and this one is tall." — a template has one shape. Choose one for this
+  shape, or ask whether the video gets another.
+- `CONFLICT` "This work changes its video and no look." — a first cut and work on comments save no template and
+  change no look. End it, and open a run on this project when the founder asks for that.
 - `INVALID_ARGUMENT` "No comment 3 is on this project. The founder may have deleted it: leave it." — go on
   with the next one. What you changed for it stays, and the founder keeps it or takes it back.
 - `CONFLICT` "Comment 3 is done already. Leave it." — the founder marked it done. Go on with the next one.

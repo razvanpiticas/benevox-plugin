@@ -33,14 +33,14 @@ the whole watch channel; `add_watch_channel` and `profile_watch_channel` take no
 
 | Tool | Changes state | Takes |
 | --- | --- | --- |
-| `start_run` | **Yes** | `agentId`, `channelId` or, for a project of the video editor, `editProjectId` with `program` and no agent, `operationCode` for an operation run, `isSingleThing` in its place on a project when only a title or the like was asked for, `resumedFromRunId` to continue a paused run, on a project also one that was stopped. For a routine, its `routineId` and `startedAs`: `Session` when the founder asked for it in this session, on or off and on whichever computer it runs, `Schedule` when an entry on a computer started it, with that `computerId` and `computerName`. The run answers how it started, and one that may not start is refused with a finished sentence |
+| `start_run` | **Yes** | `agentId`, `channelId` or, for a project of the video editor, `editProjectId`, for a look `lookId`, both with `program` and no agent, `operationCode` for an operation run (one that works on a look makes a new look without a `lookId`), `isSingleThing` in its place on a project when only a title or the like was asked for, `resumedFromRunId` to continue a paused run, on a project or a look also one that was stopped. For a routine, its `routineId` and `startedAs`: `Session` when the founder asked for it in this session, on or off and on whichever computer it runs, `Schedule` when an entry on a computer started it, with that `computerId` and `computerName`. The run answers how it started, and one that may not start is refused with a finished sentence |
 | `checkpoint_run` | **Yes** | `runId`, the `procedureCode` the run just finished, a note. Refused while the subject lacks what the procedure must leave on it, with the sentence saying what is missing — "Shortlist exactly three potential niches before checkpointing Potential niches shortlist (2 shortlisted).", "Every shortlisted niche needs 3 promise statements with 10 keywords each (8 of 9 complete)." |
 | `reopen_procedure` | **Yes** | `runId` (required: the operation run going back), the `procedureCode` to go back to. That procedure and every finished one after it are unfinished again; the subject keeps everything written on it; checkpoint each again as it is finished again. Refused for a procedure the run has not completed: "<procedure name> is not checkpointed." |
 | `observe_run` | **Yes** | `runId`, a note |
 | `pause_run` | **Yes** | `runId`, `headline` (1–120 characters), `summary` |
 | `end_run` | **Yes** | `runId`, `outcome` `Completed` or `Failed`, `headline` (1–120 characters), `summary`, `reason` on a failure |
 | `cancel_run` | **Yes** | `targetRunId`, the run to stop; `runId` as on every write. A person's act: send it on the founder's word with no `runId`, and the call is theirs. Sent with one, Studio refuses it with "Only a person cancels a run. End or pause the run you are in, and cancel a run only on the founder's word, with no run: that call is the founder's own act." The founder also cancels on Studio → Runs — Cancel, on a running or paused run |
-| `get_run`, `list_runs` | No | a run's events, checkpoints (each `Finished` or `Reopened`), progress and, for a routine, how it started; a channel's, a project's or a routine's runs by status |
+| `get_run`, `list_runs` | No | a run's events, checkpoints (each `Finished` or `Reopened`), progress and, for a routine, how it started; a channel's, a project's, a look's or a routine's runs by status |
 
 ## Agent
 
@@ -55,15 +55,15 @@ the whole watch channel; `add_watch_channel` and `profile_watch_channel` take no
 
 | Tool | Changes state | Takes |
 | --- | --- | --- |
-| `list_operations`, `get_operation` | No | `channelId`; left out for `edit-recording` and `first-cut`, the video editor's, which need an active plan or trial and are not listed. The operation as this channel has it: description, validated-when and if-not, thresholds, the procedures in order — each by code, name, source and version, never its text — and a resumable run |
-| `get_procedure` | No | the procedure's code, `channelId`; for a procedure of the video editor `editProjectId` in its place, which answers the text that counts for that project. Its instructions, the only read that carries them |
+| `list_operations`, `get_operation` | No | `channelId`; left out for the skills of the video editor, such as `edit-recording`, `first-cut` and `brand-kit`, which need an active plan or trial and are listed by `list_edit_skills`. The operation as this channel has it: description, validated-when and if-not, thresholds, the procedures in order — each by code, name, source and version, never its text — and a resumable run |
+| `get_procedure` | No | the procedure's code, `channelId`; for a procedure of the video editor `editProjectId` in its place, which answers the text that counts for that project, or neither for one that works on a look. Inside a run its `runId`, which answers the text that the run began with. Its instructions, the only read that carries them |
 | `list_part_descriptions`, `get_part_description` | No | the part's code. What a niche part is for, as the organisation has it |
 
 ## Insights
 
 | Tool | Changes state | Takes |
 | --- | --- | --- |
-| `record_procedure_insight` | **Yes** | the procedure, `channelId`, title, body, `proposedText` for a whole new text; for a procedure of the video editor `editProjectId` in place of the channel, and no `proposedText` |
+| `record_procedure_insight` | **Yes** | the procedure, `channelId`, title, body, `proposedText` for a whole new text; for a procedure of the video editor `editProjectId` in place of the channel, or neither for one that works on a look and for a better text of a skill. That text stands under its step on Method until the founder decides |
 | `record_operation_insight` | **Yes** | the operation, `channelId`, title, body, pitfall, the niche it applies to — never a text |
 | `record_part_description_insight` | **Yes** | the part, title, body, `proposedText` for a whole new description |
 | `supersede_insight`, `contradict_insight` | **Yes** | the insight, and for supersede the newer one |
@@ -149,9 +149,9 @@ project, so each of these but `create_edit_project` needs its `runId`. How to us
 | Tool | Changes state | Takes |
 | --- | --- | --- |
 | `list_edit_projects` | No | a part of the name, a page. The organisation's projects, the latest change first |
-| `get_edit_project` | No | the project: its recordings and how far their words are written down, its first 100 parts, everything added to it with when it is seen, its crossfades, shape, sound and files, its last 20 changes with author and run, the suggested cuts counted by kind, what an agent did there last and whether that can go on, its connection, its page |
+| `get_edit_project` | No | the project: its recordings and how far their words are written down, its first 100 parts, everything added to it with when it is seen, its crossfades and transitions, shape, sound and files, the look it wears and how that stands, its background and its template, its last 20 changes with author and run, the suggested cuts counted by kind, what an agent did there last and whether that can go on, its connection, its page |
 | `read_edit_words` | No | the project, where to begin, `asLines` for a line with a short name for each sentence, `order` for all that was said or for what plays now, `withWords` for single words. With what of it is kept and the suggested cuts among it |
-| `read_edit_work` | No | the project, where to begin. What agents did there, change by change, what the founder kept and took back, and the words they brought back |
+| `read_edit_work` | No | the project, where to begin, or the look. What agents did there, change by change, what the founder kept and took back, and the words they brought back |
 | `read_edit_script` | No | the project, where to begin. What the founder wanted to say, part by part: the script of the planned video it is connected to, with outline, call to action, title, intro, format and each part's purpose and sources, or the text they pasted |
 | `read_edit_comments` | No | the project, whether the done ones come too, where to begin. What the founder and colleagues pinned on the picture: the words, the moment and the place, the thing it is on, and what was said under it |
 | `list_planned_videos` | No | a part of the title. The planned YouTube videos, and the project each has |
@@ -159,7 +159,7 @@ project, so each of these but `create_edit_project` needs its `runId`. How to us
 | `rename_edit_project` | **Yes** | a name, `expectedVersion` |
 | `connect_edit_project` | **Yes** | a planned video without a project |
 | `make_edits` | **Yes** | 1 to 200 edits of any kind below, but colours, shape and sound, made in order and saved together; what they are, for the founder. One that can't be made says why, and the others stand. `commentId` when they are made for a comment. No version |
-| `report_edit_work` | **Yes** | what you do now, for the founder to read while you work; what they should know, with the moment; what became of the parts of the script; your own `runId` |
+| `report_edit_work` | **Yes** | the project or the look; what you do now, for the founder to read while you work; what they should know, with the moment; what became of the parts of the script; your own `runId` |
 | `take_edit_comments` | **Yes** | 1 to 200 open comments that your run goes through, by id; your own `runId` |
 | `answer_edit_comment` | **Yes** | a comment your run has taken: what you did, which marks it done, or a question, which leaves it open; your own `runId` |
 | `cut_words`, `bring_back_words` | **Yes** | stretches, each by its first and last word or by a recording's times; each is a change of its own. No version |
@@ -167,12 +167,32 @@ project, so each of these but `create_edit_project` needs its `runId`. How to us
 | `split_edit_piece`, `trim_edit_piece`, `move_edit_piece` | **Yes** | a part and a moment of its recording, its edges, or the part it plays before. No version |
 | `set_layout` | **Yes** | a layout, the words it stands on or the whole video, corner, size, shape and closeness of the camera. Only with a camera file. No version |
 | `set_title`, `set_zoom` | **Yes** | what it stands on, and its words, kind, place and size, or the place it moves in on and how close (to 300%). `elementId` changes one that is there. No version |
-| `set_picture`, `set_music`, `set_short_sound` | **Yes** | a file the founder added, by what Workbench's `list_video_files` answered; what it stands on; how loud. `elementId` changes one. A path is refused. No version |
-| `set_crossfade` | **Yes** | the start, the end, or the jump nearest to a moment of the video; its length, or off. No version |
+| `set_picture`, `set_music`, `set_short_sound` | **Yes** | a file the founder added, by what Workbench's `list_video_files` answered, or one of a look, by its fingerprint in `get_look`; what it stands on; how loud. `elementId` changes one. A path is refused. No version |
+| `set_crossfade` | **Yes** | the start, the end, or the jump nearest to a moment of the video, with a transition of the look or one of ours over it; its length, or off. No version |
+| `set_background` | **Yes** | a background of the look, one for this video alone, one of ours, a plain colour or none; behind the whole video, on words or from a moment on. No version |
+| `wear_look` | **Yes** | a look, its dark or light version, the video's own look as it is now, or that it keeps the old one. No version |
+| `use_edit_template` | **Yes** | a template of the video's shape; without its intro, outro or music; `isAskedFor` over what the founder changed. No version |
+| `save_edit_template` | **Yes** | a name, what it is good for, whether it takes the place of the one called so, whether intro, outro and music come along. Answers in `lacks` why the video's music isn't in it. No version |
 | `fix_colour`, `set_shape` | **Yes** | a recording or its camera, put right or moved by hand; wide, tall or square. No version |
 | `clean_voice`, `set_volume` | **Yes** | how strongly; how loud the voice or a part is, or whether music or short sounds are silent. No version |
 | `split_music` | **Yes** | a piece of music and a moment of the video. No version |
 | `remove_edit_elements` | **Yes** | 1 to 50 things that were added; one change. No version |
+
+Its looks, its templates and its skills need the plan too. How to use them is the `benevox-brand-kit` skill.
+
+| Tool | Changes state | Takes |
+| --- | --- | --- |
+| `list_looks` | No | — Every look in short, with how many projects wear it and what an agent did there last; the fonts and sets of colours there are, the room that is left, the page |
+| `get_look` | No | the look, `part` (`Overview`, `Style`, `Pieces`, `Piece`), `place`, `pieceId`, where to read on |
+| `set_look` | **Yes** | the look, or none for a new one; only what changes of its name, colours, fonts, frame, words, where it was found and what it came from; `isForNewProjects`; `isAskedFor` for what the founder changed meanwhile; your own `runId`. No version |
+| `set_look_piece` | **Yes** | the look, a piece of it or none for a new one, what changes of it, its program; `onlyForProjectId` for a graphic or a background of one video alone; `isAskedFor`; your own `runId`. An open page tries a program before it counts. No version |
+| `request_look_file_upload` | **Yes** | the look, 1 to 100 files with their places and sizes; your own `runId`. Answers a command for your shell |
+| `get_look_files` | No | the look, up to 50 files or pieces; your own `runId`. Answers a command for your shell |
+| `offer_look_choice` | **Yes** | the look, 2 to 8 styles or logos with their pictures; the `runId` of a run on that look. No version |
+| `decide_look_pieces` | **Yes** | the look, Keep or Remove, and what; only on the founder's word; your own `runId`. No version |
+| `list_edit_templates` | No | a shape. The organisation's templates and ours, with what each does to a video |
+| `set_edit_template` | **Yes** | a template of theirs, its name, what it is good for, whether new projects begin with it; your own `runId`. No version |
+| `list_edit_skills` | No | — The skills that ship and the organisation's own, with their steps, what each works on and its page on Method |
 
 Writing down a recording's words, naming the founder's files, showing the finished picture and making
 the file are Workbench's own tools, not this server's.

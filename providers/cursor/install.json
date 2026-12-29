@@ -4,6 +4,7 @@
   "skillPaths": [
     ".cursor/skills/benevox",
     ".cursor/skills/benevox-agent",
+    ".cursor/skills/benevox-brand-kit",
     ".cursor/skills/benevox-distiller",
     ".cursor/skills/benevox-editor",
     ".cursor/skills/benevox-inbox",

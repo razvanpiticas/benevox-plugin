@@ -53,6 +53,8 @@ reached from inside `benevox-agent`.
   answers is that skill's rule, and its answer names the one it used.
 - **A recording to cut or to make look finished, a project of the video editor** — `benevox-agent` hands to `benevox-editor`,
   without a channel and without a boot. Don't ask for a channel first.
+- **A brand kit, a look, a background or a transition for all videos** — `benevox-agent` hands to
+  `benevox-brand-kit`, without a channel and without a boot as well.
 - **Work that writes** — Pick a niche, the linker, the distiller, a write on the niche, a watch
   channel or a video's strategy — `benevox-agent` invokes the skill that does the work; the run
   carries Producer's id, every write carries the run's id, and the run ends with its links typed.
@@ -68,7 +70,7 @@ Six steps, in this order, and every one of them reads before it says anything.
 2. **Pick the channel.** One own channel: take it, say which. More than one: list them by name and
    ask. Ask the user directly to clarify what you cannot infer. Never pick for the person; a status of the wrong channel is worse than
    a question. No channel at all: say so — channels are added on
-   Studio → Channels — offer line 4 of the menu, cutting a recording, which needs none, and stop.
+   Studio → Channels — offer lines 4 and 5 of the menu, cutting a recording and making a brand kit, which need none, and stop.
 3. **Boot.** Boot Producer on that channel through the `benevox-agent` skill, which calls
    `list_agents` and `boot_agent` and reads the brief in its order.
 4. **Status.** Five lines, each read from the brief or from one more call, never invented — the
@@ -105,20 +107,22 @@ Every call is also tenant-scoped from the caller's token. A caller who belongs t
 
 ## The tools
 
-A hundred and thirty-three tools. A hundred and seventeen over Studio — runs, with checkpointing a procedure and going back to one,
+A hundred and forty-eight tools. A hundred and thirty-two over Studio — runs, with checkpointing a procedure and going back to one,
 the agent and its boot brief, the method (the operation, its procedures, the part descriptions),
 insights, the inbox, routines, search by meaning, by connection and by query, the change history,
 links, channels, the niche with its potential niches, shortlist, TAMs and pick, its promise
 statements and promise groups, segments and value propositions, the channel's watch channels with
 their profiles, offers, roles and links, a video's strategy, `search_youtube_videos`, and the video
-editor's projects with their words, cuts and parts and everything seen and heard with them — plus ten over the published articles,
+editor's projects with their words, cuts and parts and everything seen and heard with them, its looks,
+templates and skills — plus ten over the published articles,
 `server_info` and five `*_health` checks. The full table with permissions and which tools take a
 version or a run is in [reference/tools.md](reference/tools.md). **How to read and write a
 channel's niche and watch channels — which part, which fields, which version — is the
 `benevox-studio` skill; load it for any read or write on a niche, a watch channel, a video's
 strategy or the library.** Pick a niche, its five procedures and going back to one are the
 `benevox-niche` skill. Cutting a recording and making it look and sound finished is the
-`benevox-editor` skill; its thirty-three tools need an active plan or trial, reading included. Being
+`benevox-editor` skill, and making a brand kit the `benevox-brand-kit` skill; the forty-eight tools of
+both need an active plan or trial, reading included. Being
 Producer is the `benevox-agent` skill.
 
 The server's own words — run, checkpoint, draft, founder's skills and likes, potential niche,

@@ -4,6 +4,7 @@
   "skillPaths": [
     ".gemini/skills/benevox",
     ".gemini/skills/benevox-agent",
+    ".gemini/skills/benevox-brand-kit",
     ".gemini/skills/benevox-distiller",
     ".gemini/skills/benevox-editor",
     ".gemini/skills/benevox-inbox",
