@@ -35,8 +35,9 @@ everything you make.
      lastWork.runId, program)`. It stays the same run, with its steps done and its notes. Read them with
      `get_run`, and what the look has by now with `get_look`, before you do anything.
 3. **Read the method and follow it.** `get_operation(operationCode, runId)` names the steps in their
-   order. Read each one with `get_procedure(code, runId)` when the run reaches it, and go by what it
-   says: the founder may have written it anew, taken a step out or put one in.
+   order. Read each one with `get_procedure(code, runId)` when the run reaches it, **whole, to its last
+   line**: print all of it, for how much there is to make stands at its end as well as at its beginning. Go by
+   what it says: the founder may have written it anew, taken a step out or put one in.
    `checkpoint_run(runId, procedureCode, note)` after each one. The note is what whoever goes on reads:
    put into it what the founder answered, in their words, and what is done.
 4. **Read the look before you make anything new for it.** `get_look`, its `Overview`, and its part
@@ -106,6 +107,10 @@ Files go between this computer and the look by one command in your shell, never 
 - **Down**: `get_look_files(lookId, files or pieceIds, runId)`, up to 50 at once, into a folder of yours. Of
   an SVG its picture comes with it, as a PNG, for a picture tool that reads no SVG.
 - A command is good for 15 minutes, and each file goes out once. Ask again for more.
+- **Which one**: `bash`, `powerShell` or `node`, a script to save as an `.mjs` file. In Codex on Windows take `node`, or
+  `bash`: whatever relies on Windows for https fails in its shell ("No credentials are available in the
+  security package"). When your shell may not go online at all, look for no way around it: tell the founder that
+  it may not, how your program lets them allow it, and which files belong where, for they can add them on the page.
 - A **font** of the brand's own goes up with the place `Font`, `forTitles` or `forSmallText`, and `until`, one of
   the fonts of `list_looks` that stands in for it meanwhile. Nothing wears it before the founder says **on the
   page** that they may use it. Their yes to you is not enough: give them the `webUrl`. A font that nobody can
@@ -138,9 +143,10 @@ Where your pictures lie:
   video has it, at up to 10 moments of the piece itself; `isLarge` for small letters. Without a `pieceId` it
   shows the whole look: every kind of title, and the screen with the camera on its first background. Any open
   page of Benevox draws it.
-- **Keep or remove** what waits, only when the founder told you so in their own words:
+- **Keep or remove** what waits, only when the founder told you so in their own words, once they could see it:
   `decide_look_pieces(lookId, decision, …, runId)`, for one, a place, a group, the colours, the words or `all`.
-  A font isn't among them.
+  "You choose" and "take what you recommend", said before, are about the making and no yes to keep. A font isn't
+  among them.
 
 ## Styles and logos to choose from
 
