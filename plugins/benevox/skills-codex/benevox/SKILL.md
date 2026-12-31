@@ -52,7 +52,7 @@ reached from inside `benevox-agent`.
   "is there already a value proposition like this" — `benevox-agent` hands to `benevox-search`
   inside the booted session. Do not answer it here from `get_niche` or the brief: which instrument
   answers is that skill's rule, and its answer names the one it used.
-- **A recording to cut or to make look finished, a project of the video editor** — `benevox-agent` hands to `benevox-editor`,
+- **A recording to cut, a motion video, a scene, a voice or a project of the video editor** — `benevox-agent` hands to `benevox-editor`,
   without a channel and without a boot. Don't ask for a channel first.
 - **A brand kit, a look, a background or a transition for all videos** — `benevox-agent` hands to
   `benevox-brand-kit`, without a channel and without a boot as well.
@@ -108,21 +108,21 @@ Every call is also tenant-scoped from the caller's token. A caller who belongs t
 
 ## The tools
 
-A hundred and forty-eight tools. A hundred and thirty-two over Studio — runs, with checkpointing a procedure and going back to one,
+A hundred and fifty-six tools. A hundred and forty over Studio — runs, with checkpointing a procedure and going back to one,
 the agent and its boot brief, the method (the operation, its procedures, the part descriptions),
 insights, the inbox, routines, search by meaning, by connection and by query, the change history,
 links, channels, the niche with its potential niches, shortlist, TAMs and pick, its promise
 statements and promise groups, segments and value propositions, the channel's watch channels with
 their profiles, offers, roles and links, a video's strategy, `search_youtube_videos`, and the video
-editor's projects with their words, cuts and parts and everything seen and heard with them, its looks,
+editor's projects with their words, cuts, parts, scenes, voices and effects, its looks,
 templates and skills — plus ten over the published articles,
 `server_info` and five `*_health` checks. The full table with permissions and which tools take a
 version or a run is in [reference/tools.md](reference/tools.md). **How to read and write a
 channel's niche and watch channels — which part, which fields, which version — is the
 `benevox-studio` skill; load it for any read or write on a niche, a watch channel, a video's
 strategy or the library.** Pick a niche, its five procedures and going back to one are the
-`benevox-niche` skill. Cutting a recording and making it look and sound finished is the
-`benevox-editor` skill, and making a brand kit the `benevox-brand-kit` skill; the forty-eight tools of
+`benevox-niche` skill. Cutting a recording or making a motion video is the
+`benevox-editor` skill, and making a brand kit the `benevox-brand-kit` skill; the fifty-six tools of
 both need an active plan or trial, reading included. Being
 Producer is the `benevox-agent` skill.
 

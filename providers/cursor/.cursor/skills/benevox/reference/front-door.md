@@ -57,6 +57,9 @@ What else I can do:
 Or just say what you want written or read on the channel.
 ```
 
+A request for a scene, a motion video, a voice file or a see-through export also goes to
+`benevox-editor` through line 4. If it plays as a still, check the scene's trial in Workbench.
+
 Every line goes through `benevox-agent`, which boots Producer and invokes the named skill inside
 its session. Lines 4 and 5 need no channel: `benevox-agent` hands them on without a boot. `benevox-inbox` is not a line: it is how an unattended run reaches the founder, never a
 thing a founder picks.

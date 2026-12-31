@@ -1,5 +1,7 @@
 # The tools, in full
 
+Benevox has 156 tools. The video editor, including looks, templates and skills, has 56 of them.
+
 Every tool publishes its own input schema. Read it there rather than guessing at field names —
 this file carries what the schema cannot say: which permission each tool demands, whether it
 changes anything, and whether it takes a version or a run.
@@ -149,13 +151,21 @@ project, so each of these but `create_edit_project` needs its `runId`. How to us
 | Tool | Changes state | Takes |
 | --- | --- | --- |
 | `list_edit_projects` | No | a part of the name, a page. The organisation's projects, the latest change first |
-| `get_edit_project` | No | the project: its recordings and how far their words are written down, its first 100 parts, everything added to it with when it is seen, its crossfades and transitions, shape, sound and files, the look it wears and how that stands, its background and its template, its last 20 changes with author and run, the suggested cuts counted by kind, what an agent did there last and whether that can go on, its connection, its page |
+| `get_edit_project` | No | the project, its kind, film, scenes, voices, effects, groups, intended findings, its recordings and how far their words are written down, its first 100 parts, everything added to it with when it is seen, its crossfades and transitions, shape, sound and files, the look it wears and how that stands, its background and its template, its last 20 changes with author and run, the suggested cuts counted by kind, what an agent did there last and whether that can go on, its connection, its page |
 | `read_edit_words` | No | the project, where to begin, `asLines` for a line with a short name for each sentence, `order` for all that was said or for what plays now, `withWords` for single words. With what of it is kept and the suggested cuts among it |
 | `read_edit_work` | No | the project, where to begin, or the look. What agents did there, change by change, what the founder kept and took back, and the words they brought back |
 | `read_edit_script` | No | the project, where to begin. What the founder wanted to say, part by part: the script of the planned video it is connected to, with outline, call to action, title, intro, format and each part's purpose and sources, or the text they pasted |
 | `read_edit_comments` | No | the project, whether the done ones come too, where to begin. What the founder and colleagues pinned on the picture: the words, the moment and the place, the thing it is on, and what was said under it |
 | `list_planned_videos` | No | a part of the title. The planned YouTube videos, and the project each has |
-| `create_edit_project` | **Yes** | a name, a planned video. Empty: only the founder adds files |
+| `create_edit_project` | **Yes** | a name, a planned video, `withoutRecording` with `width`, `height`, `picturesASecond` for a motion video |
+| `set_film` | **Yes** | Change size, speed of the pictures, end, blur or loudness. `size` or `width` and `height`, `picturesASecond`, `endsAtMs` or `endsByItself`, `blur`, `fileLufs`, `isVoiceSilent` |
+| `set_scene` | **Yes** | Show a page or change a scene. `page`, `name`, `shows`, `settings`, `values`, `startMs` and `lengthMs`, `on` or `insertBeforeMs`. Change one by `elementId` |
+| `read_scene` | No | Read a scene, its trial, the folder or the code. `elementId` or `page`, `part` of `Scene`, `Files` or `Code`, `path`, `from` |
+| `set_voice` | **Yes** | Add speech or replace a take. `file`, `atMs`, `volumePercent`, `speedPercent`, `language`, `group`. Give `elementId` for a new take |
+| `set_loudness` | **Yes** | Vary how loud a sound is. `elementId`, `points` by `atMs`, `percent` or `decibels` and `bend`. An empty list clears the curve |
+| `set_effect` | **Yes** | Change pictures or sounds together. `kind`, `name`, `line`, `file`, `values`, `on`. Change it everywhere by `effectId`, or turn it off with `on` and `isOff` |
+| `hang_element` | **Yes** | Keep an edge in time. `elementId`, `begins`, `ends` or `isUnlinked` |
+| `mark_as_meant` | **Yes** | Set aside a finding the founder intended. `findings` as returned, with `kind`, `elementId` and `what`, `isMeant` |
 | `rename_edit_project` | **Yes** | a name, `expectedVersion` |
 | `connect_edit_project` | **Yes** | a planned video without a project |
 | `make_edits` | **Yes** | 1 to 200 edits of any kind below, but colours, shape and sound, made in order and saved together; what they are, for the founder. One that can't be made says why, and the others stand. `commentId` when they are made for a comment. No version |
@@ -167,8 +177,8 @@ project, so each of these but `create_edit_project` needs its `runId`. How to us
 | `split_edit_piece`, `trim_edit_piece`, `move_edit_piece` | **Yes** | a part and a moment of its recording, its edges, or the part it plays before. No version |
 | `set_layout` | **Yes** | a layout, the words it stands on or the whole video, corner, size, shape and closeness of the camera. Only with a camera file. No version |
 | `set_title`, `set_zoom` | **Yes** | what it stands on, and its words, kind, place and size, or the place it moves in on and how close (to 300%). `elementId` changes one that is there. No version |
-| `set_picture`, `set_music`, `set_short_sound` | **Yes** | a file the founder added, by what Workbench's `list_video_files` answered, or one of a look, by its fingerprint in `get_look`; what it stands on; how loud. `elementId` changes one. A path is refused. No version |
-| `set_crossfade` | **Yes** | the start, the end, or the jump nearest to a moment of the video, with a transition of the look or one of ours over it; its length, or off. No version |
+| `set_picture`, `set_music`, `set_short_sound` | **Yes** | a file by what Workbench's `list_video_files` or `put_scene_files` answered, or one of a look, by its fingerprint in `get_look`; what it stands on; how loud. `elementId` changes one. A path is refused. No version |
+| `set_crossfade` | **Yes** | the start, the end, or the jump nearest to a moment of the video, with a transition of the look or one of ours over it; its length, or off. A scene takes `page` and `values`. No version |
 | `set_background` | **Yes** | a background of the look, one for this video alone, one of ours, a plain colour or none; behind the whole video, on words or from a moment on. No version |
 | `wear_look` | **Yes** | a look, its dark or light version, the video's own look as it is now, or that it keeps the old one. No version |
 | `use_edit_template` | **Yes** | a template of the video's shape; without its intro, outro or music; `isAskedFor` over what the founder changed. No version |
